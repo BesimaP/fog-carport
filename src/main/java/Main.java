@@ -1,4 +1,5 @@
 import app.configuration.ThymeleafConfig;
+import app.controllers.AdminController;
 import app.persistence.ConnectionPool;
 import io.javalin.Javalin;
 import io.javalin.rendering.template.JavalinThymeleaf;
@@ -17,6 +18,11 @@ public class Main {
             config.fileRenderer(new JavalinThymeleaf(ThymeleafConfig.templateEngine()));
 
             config.routes.get("/", ctx -> ctx.render("index.html"));
+
+            AdminController adminController = new AdminController(connectionPool);
+            adminController.setRoutes(config);
+
+
 
         }).start(7070);
 

@@ -26,7 +26,7 @@ public class OrderService {
     }
 
     public int countNewOrders() throws DatabaseException {
-        return orderMapper.getOrdersByStatus(Status.FORESPOERGSEL).size();
+        return orderMapper.getOrdersByStatus(Status.INQUIRY).size();
     }
 
 
