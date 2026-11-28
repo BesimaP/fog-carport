@@ -13,8 +13,9 @@
     <a th:href="@{/}">Fog</a>
     <nav>
         <a th:href="@{/}">Bestil carport</a>
-        <a th:href="@{/my-orders}">Mine ordrer</a>
-        <a th:href="@{/login}">Log ind</a>
+        <a th:href="@{/my-orders}" th:if="${session.currentUser != null}">Mine ordrer</a>
+        <a th:href="@{/login}" th:if="${session.currentUser == null}">Log ind</a>
+        <a th:href="@{/logout}" th:if="${session.currentUser != null}">Log ud</a>
     </nav>
 </header>
 
