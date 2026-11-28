@@ -21,6 +21,7 @@ public class Main {
         OrderMapper orderMapper = new OrderMapper(connectionPool);
         OrderService orderService = new OrderService(connectionPool, userMapper, orderMapper);
         OrderController orderController = new OrderController(orderService);
+        AdminController adminController = new AdminController(orderService);
 
         Javalin.create(config -> {
 
@@ -29,11 +30,7 @@ public class Main {
 
             // Each controller registers its own routes
             orderController.addRoutes(config);
-            config.routes.get("/", ctx -> ctx.render("index.html"));
-
-            AdminController adminController = new AdminController(connectionPool);
-            adminController.setRoutes(config);
-
+            adminController.addRoutes(config);
 
 
         }).start(7070);

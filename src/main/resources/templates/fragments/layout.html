@@ -13,6 +13,8 @@
 <!-- Shared header: used on all pages -->
 <header th:fragment="header">
 
+    <!--The top menu differs for admins and customers, so an 'if' statement based on 'isAdmin' has been added.-->
+
     <a th:if="${session.isAdmin}" th:href="@{/admin/orders}">Fog.Admin</a>
     <a th:unless="${session.isAdmin}" th:href="@{/}">Fog</a>
 
@@ -21,9 +23,11 @@
         <a th:unless="${session.isAdmin}" th:href="@{/}">Bestil carport</a>
 
         <a th:if="${session.isAdmin}" th:href="@{/admin/materials}">Materialer</a>
-        <a th:unless="${session.isAdmin}" th:href="@{/my-orders}">Mine ordrer</a>
 
-        <a th:if="${session.currentUser != null}" th:href="@{/logout}">Log ud</a>
+        <!-- If the customer log is not ind, the "mine order" will not appear -->
+        <a th:if="${session.name != null and !session.isAdmin}" th:href="@{/my-orders}">Mine ordrer</a>
+
+        <a th:if="${session.name != null}" th:href="@{/logout}">Log ud</a>
         <a th:unless="${session.name != null}" th:href="@{/login}">Log ind</a>
     </nav>
 </header>

@@ -17,13 +17,15 @@
                 <a class="filter" th:href="@{/admin/orders}"
                    th:classappend="${selectedStatus == null} ? 'active'">Alle</a>
                 <a class="filter" th:href="@{/admin/orders(status='INQUIRY')}"
-                   th:classappend="${selectedStatus == 'INQUIRY'} ? 'active'">Nye</a>
+                   th:classappend="${selectedStatus == 'INQUIRY'} ? 'active'" th:text="'Nye (' + ${newCount} + ')'">Nye (2)</a>
                 <a class="filter" th:href="@{/admin/orders(status='OFFER_SENT')}"
                    th:classappend="${selectedStatus == 'OFFER_SENT'} ? 'active'">Tilbud</a>
                 <a class="filter" th:href="@{/admin/orders(status='PAID')}"
                    th:classappend="${selectedStatus == 'PAID'} ? 'active'">Betalt</a>
             </div>
         </div>
+
+        <p class="error" th:if="${message}" th:text="${message}"></p>
 
         <div>
             <table class="requests-table">
@@ -42,8 +44,8 @@
                 <tbody class="table-body">
                 <tr class="table-row" th:each="order : ${orders}">
                     <td class="column" th:text="${order.orderId}">1042</td>
-                    <td class="column" th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">19-11-2026</td>
-                    <td class="column" th:text="${order.user.name}">Mette Jensen</td>
+                    <td class="column" th:text="${#dates.format(order.createdAt, 'dd-MM-yyyy')}">19-11-2026</td>
+                    <td class="column" th:text="${order.name}">Mette Jensen</td>
                     <td class="column" th:text="${order.width} + ' x ' + ${order.length} + ' cm'">600 x 780 cm</td>
 
                     <td class="column">
