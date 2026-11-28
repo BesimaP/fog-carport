@@ -18,8 +18,6 @@ public class Main {
 
             config.routes.get("/", ctx -> ctx.render("index.html"));
 
-
-
         }).start(7070);
 
     }
