@@ -88,15 +88,6 @@ public class OrderMapper {
         return new OrderDto(orderId, customerName, width, length, status, createdAt);
     }
 
-}
-
-    private final ConnectionPool connectionPool;
-
-    // The connection pool is given from outside (dependency injection)
-    public OrderMapper(ConnectionPool connectionPool) {
-        this.connectionPool = connectionPool;
-    }
-
     // Saves a new order in the database and sets the generated id on the order
     public Order createOrder(Order order, Connection connection) throws DatabaseException {
         String sql = "INSERT INTO orders (user_id, width, length, height, shed_width, shed_length, comment, status_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
