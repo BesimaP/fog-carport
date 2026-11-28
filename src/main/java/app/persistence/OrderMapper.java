@@ -10,6 +10,10 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.entities.Order;
+import app.exceptions.DatabaseException;
+import java.sql.*;
+
 public class OrderMapper {
 
     ConnectionPool connectionPool;
@@ -38,12 +42,12 @@ public class OrderMapper {
             stmt.setString(1, status.name());
             ResultSet rs = stmt.executeQuery();
             while(rs.next()){
-                orders.add(toOrderDto(rs)); 
+                orders.add(toOrderDto(rs));
             }
 
         } catch (SQLException e){
             logger.error("Kunne ikke hente ordrer med status {}", status, e);
-            throw new DatabaseException("Kunne ikke hente forespørgsler"); 
+            throw new DatabaseException("Kunne ikke hente forespørgsler");
         }
         return orders;
     }
@@ -84,4 +88,37 @@ public class OrderMapper {
         return new OrderDto(orderId, customerName, width, length, status, createdAt);
     }
 
+}
+
+    private final ConnectionPool connectionPool;
+
+    // The connection pool is given from outside (dependency injection)
+    public OrderMapper(ConnectionPool connectionPool) {
+        this.connectionPool = connectionPool;
+    }
+
+    // Saves a new order in the database and sets the generated id on the order
+    public Order createOrder(Order order, Connection connection) throws DatabaseException {
+        String sql = "INSERT INTO orders (user_id, width, length, height, shed_width, shed_length, comment, status_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+        try(PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
+            ps.setInt(1, order.getUser().getUserId());
+            ps.setInt(2, order.getWidth());
+            ps.setInt(3, order.getLength());
+            ps.setInt(4, order.getHeight());
+            ps.setObject(5, order.getShedWidth());
+            ps.setObject(6, order.getShedLength());
+            ps.setString(7, order.getComment());
+            ps.setInt(8, order.getStatus().getId());
+            ps.executeUpdate();
+
+            ResultSet rs = ps.getGeneratedKeys();
+            if (rs.next()) {
+                order.setOrderId(rs.getInt(1));
+            }
+
+        } catch (SQLException e) {
+            throw new DatabaseException("Kunne ikke oprette ordre", e.getMessage());
+        }
+        return order;
+    }
 }
