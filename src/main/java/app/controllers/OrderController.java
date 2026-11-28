@@ -4,6 +4,7 @@ import app.entities.Order;
 import app.entities.User;
 import app.exceptions.DatabaseException;
 import app.services.OrderService;
+import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 
 import java.util.ArrayList;
@@ -16,6 +17,12 @@ public class OrderController {
     // The service is given from outside (constructor injection), like in OrderService
     public OrderController(OrderService orderService) {
         this.orderService = orderService;
+    }
+
+    // Registers the routes this controller handles
+    public void addRoutes(JavalinConfig config) {
+        config.routes.get("/", ctx -> showOrderForm(ctx));
+        config.routes.post("/order", ctx -> createOrder(ctx));
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns

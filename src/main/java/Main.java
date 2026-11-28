@@ -26,11 +26,8 @@ public class Main {
             config.staticFiles.add("/public");
             config.fileRenderer(new JavalinThymeleaf(ThymeleafConfig.templateEngine()));
 
-            config.routes.get("/", ctx -> orderController.showOrderForm(ctx));
-            config.routes.post("/order", ctx -> orderController.createOrder(ctx));
-
-
-
+            // Each controller registers its own routes
+            orderController.addRoutes(config);
         }).start(7070);
 
     }
