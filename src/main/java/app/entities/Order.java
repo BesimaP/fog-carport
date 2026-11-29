@@ -89,4 +89,12 @@ public class Order {
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
+
+    // Contribution margin in percent: how much of the sales price is profit
+    public int getMarginPercent() {
+        if (salesPrice <= 0) {
+            return 0;
+        }
+        return (int) Math.round((salesPrice - costPrice) / salesPrice * 100);
+    }
 }

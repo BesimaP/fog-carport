@@ -68,4 +68,10 @@ public class OrderService {
     public int countNewOrders() throws DatabaseException {
         return orderMapper.getOrdersByStatus(Status.INQUIRY).size();
     }
+
+    // Retrieves one order with its customer
+    public Order getOrderById(int orderId) throws DatabaseException {
+        return orderMapper.getOrderById(orderId);
+    }
+
 }
