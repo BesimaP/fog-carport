@@ -73,7 +73,8 @@ public class AdminController {
             Order order = orderService.getOrderById(orderId);
 
             if (order == null) {
-                ctx.redirect("/admin/orders");
+                ctx.attribute("message", "Forespørgslen findes ikke");
+                ctx.render("admin-order-details");
                 return;
             }
 
