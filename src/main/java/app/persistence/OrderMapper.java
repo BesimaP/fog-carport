@@ -17,7 +17,8 @@ public class OrderMapper {
     private static final Logger logger =
             LoggerFactory.getLogger(OrderMapper.class);
 
-    public OrderMapper(ConnectionPool connectionPool){
+    // The connection pool is given from outside (dependency injection)
+    public OrderMapper(ConnectionPool connectionPool) {
         this.connectionPool = connectionPool;
     }
 
