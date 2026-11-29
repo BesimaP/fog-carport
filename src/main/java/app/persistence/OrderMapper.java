@@ -1,6 +1,7 @@
 package app.persistence;
 
 import app.entities.Order;
+import app.entities.User;
 import app.exceptions.DatabaseException;
 import java.sql.*;
 import app.dto.OrderDto;
@@ -105,5 +106,49 @@ public class OrderMapper {
         Status status = Status.fromId(rs.getInt("status_id"));
         Timestamp createdAt = rs.getTimestamp("created_at");
         return new OrderDto(orderId, customerName, width, length, status, createdAt);
+    }
+
+    // Retrieves one order with its customer, or null if it does not exist
+    public Order getOrderById(int orderId) throws DatabaseException {
+        String query = "SELECT orders.*, users.name, users.email, users.phone_number, users.address, users.is_admin " +
+                "FROM orders " +
+                "JOIN users ON orders.user_id = users.user_id " +
+                "WHERE orders.order_id = ?";
+
+        try (Connection conn = connectionPool.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, orderId);
+            ResultSet rs = stmt.executeQuery();
+            if (rs.next()) {
+                User user = new User(
+                        rs.getInt("user_id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("phone_number"),
+                        rs.getString("address"),
+                        null,                         // the password is not needed here
+                        rs.getBoolean("is_admin"));
+
+                return new Order(
+                        rs.getInt("order_id"),
+                        user,
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        rs.getInt("height"),
+                        rs.getObject("shed_width", Integer.class),
+                        rs.getObject("shed_length", Integer.class),
+                        rs.getString("comment"),
+                        Status.fromId(rs.getInt("status_id")),
+                        rs.getDouble("cost_price"),
+                        rs.getDouble("sales_price"),
+                        rs.getTimestamp("created_at").toLocalDateTime());
+            }
+            return null;
+
+        } catch (SQLException e) {
+            logger.error("Ordredetaljerne kunne ikke hentes", e);
+            throw new DatabaseException("Ordredetaljerne kunne ikke hentes.");
+        }
     }
 }
