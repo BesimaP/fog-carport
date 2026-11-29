@@ -17,7 +17,8 @@
                 <a class="filter" th:href="@{/admin/orders}"
                    th:classappend="${selectedStatus == null} ? 'active'">Alle</a>
                 <a class="filter" th:href="@{/admin/orders(status='INQUIRY')}"
-                   th:classappend="${selectedStatus == 'INQUIRY'} ? 'active'" th:text="'Nye (' + ${newCount} + ')'">Nye (2)</a>
+                   th:classappend="${selectedStatus == 'INQUIRY'} ? 'active'" th:text="'Nye (' + ${newCount} + ')'">Nye
+                    (2)</a>
                 <a class="filter" th:href="@{/admin/orders(status='OFFER_SENT')}"
                    th:classappend="${selectedStatus == 'OFFER_SENT'} ? 'active'">Tilbud</a>
                 <a class="filter" th:href="@{/admin/orders(status='PAID')}"
@@ -43,22 +44,26 @@
                 <!-- All requests come here, subject to filtering. -->
                 <tbody class="table-body">
                 <tr class="table-row" th:each="order : ${orders}">
-                    <td class="column" th:text="${order.orderId}">1042</td>
-                    <td class="column" th:text="${#dates.format(order.createdAt, 'dd-MM-yyyy')}">19-11-2026</td>
-                    <td class="column" th:text="${order.name}">Mette Jensen</td>
-                    <td class="column" th:text="${order.width} + ' x ' + ${order.length} + ' cm'">600 x 780 cm</td>
+                    <td class="column" data-label="Nr." th:text="${order.orderId}">1042</td>
+                    <td class="column" data-label="Dato" th:text="${#dates.format(order.createdAt, 'dd-MM-yyyy')}">
+                        19-11-2026
+                    </td>
+                    <td class="column" data-label="Kunde" th:text="${order.name}">Mette Jensen</td>
+                    <td class="column" data-label="Mål" th:text="${order.width} + ' x ' + ${order.length} + ' cm'">600 x
+                        780 cm
+                    </td>
 
-                    <td class="column">
-                        <span class="status" th:classappend="'status-' + ${order.status}"
-                              th:text="${order.status.displayName}"></span>
+                    <td class="column" data-label="Status">
+                    <span class="status-badge" th:classappend="'status-' + ${order.status}"
+                          th:text="${order.status.displayName}"></span>
                     </td>
 
                     <!-- Link for request details -->
                     <td class="col-action">
                         <a class="action-link" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Se</a>
                     </td>
-
                 </tr>
+
 
                 <!-- if the screen is blank -->
                 <tr class="table-empty" th:if="${#lists.isEmpty(orders)}">

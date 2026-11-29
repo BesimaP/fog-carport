@@ -24,7 +24,7 @@ public class AdminController {
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
     }
 
-    // Shows the admin order list. Optional filter: ?status=FORESPOERGSEL / TILBUD_SENDT / BETALT
+    // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
     private void showAdminOrders(@NotNull Context ctx) {
 
         // If the user is not logged in, they are directed to the login page. This is a check
