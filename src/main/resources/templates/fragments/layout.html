@@ -5,16 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="${title}">Fog Carport</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+    <link rel="stylesheet" th:href="@{/css/admin-orders.css}">
 </head>
 <body>
 
 <!-- Shared header: used on all pages -->
 <header th:fragment="header">
-    <a th:href="@{/}">Fog</a>
+
+    <!--The top menu differs for admins and customers, so an 'if' statement based on 'isAdmin' has been added.-->
+
+    <a th:if="${session.currentUser?.admin}" th:href="@{/admin/orders}">Fog.Admin</a>
+    <a th:unless="${session.currentUser?.admin}" th:href="@{/}">Fog</a>
+
     <nav>
-        <a th:href="@{/}">Bestil carport</a>
-        <a th:href="@{/my-orders}">Mine ordrer</a>
-        <a th:href="@{/login}">Log ind</a>
+        <a th:if="${session.currentUser?.admin}" th:href="@{/admin/orders}">Forespørgsler</a>
+        <a th:unless="${session.currentUser?.admin}" th:href="@{/}">Bestil carport</a>
+
+        <a th:if="${session.currentUser?.admin}" th:href="@{/admin/materials}">Materialer</a>
+
+        <!-- If the customer log is not ind, the "mine order" will not appear -->
+        <a th:if="${session.currentUser != null and !session.currentUser.admin}" th:href="@{/my-orders}">Mine ordrer</a>
+
+        <a th:if="${session.currentUser != null}" th:href="@{/logout}">Log ud</a>
+        <a th:unless="${session.currentUser != null}" th:href="@{/login}">Log ind</a>
     </nav>
 </header>
 

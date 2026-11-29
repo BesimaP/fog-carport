@@ -52,7 +52,6 @@ public class OrderController {
         ctx.attribute("shedLengths", shedLengths);
         ctx.render("index.html");
 
-
     }
 
     // Receives the form (POST /order), saves the customer and the order, and shows the confirmation

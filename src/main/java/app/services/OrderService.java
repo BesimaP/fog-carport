@@ -7,12 +7,14 @@ import app.persistence.ConnectionPool;
 import app.persistence.OrderMapper;
 import app.persistence.UserMapper;
 import org.mindrot.jbcrypt.BCrypt;
+import app.dto.OrderDto;
+import app.entities.Status;
+import java.util.List;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 
 public class OrderService {
-
     private final ConnectionPool connectionPool;
     private final UserMapper userMapper;
     private final OrderMapper orderMapper;
@@ -52,5 +54,18 @@ public class OrderService {
         } catch (SQLException e){
             throw new DatabaseException("Kunne ikke gemme bestillingen", e.getMessage());
         }
+    }
+
+    // Returns all orders, or only orders with the given status.
+    public List<OrderDto> getOrders(Status status) throws DatabaseException {
+        if (status == null){
+            return orderMapper.getAllOrders();
+        }
+        return orderMapper.getOrdersByStatus(status);
+    }
+
+    // It gets the request numbers from the database
+    public int countNewOrders() throws DatabaseException {
+        return orderMapper.getOrdersByStatus(Status.INQUIRY).size();
     }
 }
