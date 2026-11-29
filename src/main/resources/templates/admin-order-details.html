@@ -6,7 +6,42 @@
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
 <main>
-    <!-- Admin sees the details of one request -->
+    <div class="requests-page">
+
+        <!-- Shown if the order number does not exist -->
+        <div th:if="${message}">
+            <p class="error" th:text="${message}">Forespørgslen findes ikke</p>
+            <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
+        </div>
+
+        <!-- Shown only if the order exists -->
+        <div th:if="${order}">
+
+            <!-- Line 1: title, name, phone and status badge -->
+            <div class="details-row">
+                <h1 class="details-title">
+                    Forespørgsel <span th:text="${order.orderId}">1042</span>
+                    <span class="details-sub"
+                          th:text="'· ' + ${order.user.name} + ' · ' + ${order.user.phoneNumber}">· Mette Jensen · 12 34 56 78</span>
+                </h1>
+                <span class="status-badge" th:classappend="'status-' + ${order.status}"
+                      th:text="${order.status.displayName}">Forespørgsel</span>
+            </div>
+
+            <!-- Line 2: address, email, measurements and back link -->
+            <div class="details-row">
+                <p class="details-info">
+                    <span th:text="${order.user.address} + ' · ' + ${order.user.email} + ' · '">Skovvej 12, 2800 Kgs. Lyngby · mette@mail.dk · </span>
+                    <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
+                    <!-- Shed is optional, so only show it if it exists -->
+                    <span th:if="${order.shedWidth != null}"
+                          th:text="', redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">, redskabsrum 300 × 210 cm</span>
+                </p>
+                <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
+            </div>
+
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout.html :: footer}"></footer>
