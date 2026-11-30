@@ -126,7 +126,8 @@ th {
 }
 
 /* The field with an error gets a soft red frame (not screaming red) */
-.field input.field-error {
+.field input.field-error,
+.field select.field-error {
     border-color: #e57373;
     background: #fffafa;
     box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.10);
