@@ -104,6 +104,117 @@
 .status-PAID       { background: #e3f4ea; color: #1e6b3a; }
 
 
+/* Order details (US-4) */
+
+/* Puts content left and right on the same line */
+.details-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+}
+
+/* "Forespørgsel 1042" – big and bold */
+.details-title {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    color: #1d2733;
+}
+
+/* "· Mette Jensen · 12 34 56 78" – grey and normal weight */
+.details-sub {
+    font-size: 22px;
+    font-weight: 400;
+    color: #6b7785;
+}
+
+/* Address, email and measurements */
+.details-info {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: #6b7785;
+}
+
+/* "← Tilbage til forespørgsler" */
+.back-link {
+    font-size: 17px;
+    color: #1a5fb4;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+/* Customer's comment on the details page */
+.details-comment {
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1d2733;
+}
+
+.bom .requests-table td:last-child {
+    text-align: left;
+}
+
+/*  Drawing, Price, Parts list  US5-US10 */
+.details-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    grid-template-areas:
+        "drawing price"
+        "bom     bom";
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.drawing { grid-area: drawing; }
+.price   { grid-area: price; }
+.bom     { grid-area: bom; }
+
+.price .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #edf0f3;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 10px;
+    padding: 2px 20px 20px 20px;
+}
+
+.price input {
+    width: 180px;
+    height: 35px;
+    margin-top: 0;
+    text-align: right;
+    border-radius: 8px;
+}
+
+.price label {
+    margin-top: 0;
+    font-weight: normal;
+}
+
+.price button,
+.price .button {
+    display: block;
+    width: 100%;
+    text-align: center;
+}
+
+.price .button {
+    background: #fff;
+    border: 1px solid #d5dbe2;
+    color: #1d2733;
+}
+
 @media (max-width: 600px) {
     .requests-header,
     .details-row {
@@ -157,5 +268,10 @@
 
     .requests-table td[colspan]::before {
         content: none;
+    }
+
+    .details-grid {
+        grid-template-columns: 1fr;
+        grid-template-areas: "drawing" "price" "bom";
     }
 }

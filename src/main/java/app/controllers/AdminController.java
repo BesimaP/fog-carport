@@ -31,11 +31,11 @@ public class AdminController {
     private void showAdminOrders(@NotNull Context ctx) {
 
         // If the user is not logged in, they are directed to the login page. This is a check
-        /*User user = ctx.sessionAttribute("currentUser");
+        User user = ctx.sessionAttribute("currentUser");
         if (user == null || !user.isAdmin()){
             ctx.redirect("/login");
             return;
-        }*/
+        }
 
         // Depending on the status, requests are received or all requests are shown.
         try {
@@ -63,11 +63,11 @@ public class AdminController {
     private void showAdminOrderDetails(Context ctx) {
 
         // Only logged-in admins may see this page
-        /*User user = ctx.sessionAttribute("currentUser");
+        User user = ctx.sessionAttribute("currentUser");
         if (user == null || !user.isAdmin()) {
             ctx.redirect("/login");
             return;
-        }*/
+        }
 
         try {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
@@ -93,7 +93,7 @@ public class AdminController {
 
     private void sendOffer (Context ctx) {
 
-        ctx.render("admin-orders");
+        ctx.redirect("/admin/orders");
 
     }
 }
