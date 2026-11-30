@@ -101,21 +101,44 @@ public class AdminController {
         }
         try {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
-            double salesPrice = Double.parseDouble(ctx.formParam("salesPrice"));
-            if (salesPrice <= 0){
-                ctx.redirect("/admin/orders/" + orderId);
+            String salesPriceParam = ctx.formParam("salesPrice");
+
+            // The price field must not be empty
+            if (salesPriceParam == null|| salesPriceParam.isBlank()){
+                showPriceError(ctx, orderId, "Skriv en salgspris");
+                return;
+            }
+
+            double salesPrice = Double.parseDouble(salesPriceParam);
+
+            // The price must be a positive number
+            if(salesPrice <= 0){
+                showPriceError(ctx, orderId, "Salgsprisen skal være større end 0");
                 return;
             }
 
             orderService.sendOffer(orderId, salesPrice);
             ctx.redirect("/admin/orders/" + orderId);
 
-        } catch (NumberFormatException | NullPointerException e){
+        } catch (NumberFormatException e){
             ctx.redirect("/admin/orders");
         } catch (DatabaseException e){
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
         }
 
+    }
+
+    // Shows the details page again with an error message in the price box
+    private void showPriceError(Context ctx, int orderId, String message) throws DatabaseException {
+        Order order = orderService.getOrderById(orderId);
+        if (order == null){
+            ctx.redirect("/admin/orders");
+            return;
+        }
+        ctx.attribute("order", order);
+        ctx.attribute("marginPercent", order.getMarginPercent());
+        ctx.attribute("priceError", message);
+        ctx.render("admin-order-details");
     }
 }

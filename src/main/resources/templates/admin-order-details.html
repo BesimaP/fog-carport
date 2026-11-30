@@ -50,23 +50,23 @@
             <div class="details-grid">
                 <!-- Drawing -->
                 <div class="card drawing">
-                    <h5>Tegning (set ovenfra)</h5>
+                    <h2>Tegning (set ovenfra)</h2>
                     <p>Tegningen kommer her</p>
                 </div>
 
                 <!-- Price -->
                 <div class="card price">
-                    <h5>Pris</h5>
+                    <h2>Pris</h2>
                     <form method="post" th:action="@{/admin/orders/{id}/offer(id=${order.orderId})}">
-
+                        <p class="error" th:if="${priceError}" th:text="${priceError}">Skriv en salgspris</p>
                         <div class="row">
                             <span>Kostpris</span>
-                            <span th:text="${order.costPrice} + ' kr.'">14880 kr.</span>
+                            <span th:text="${#numbers.formatDecimal(order.costPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">14.880 kr.</span>
                         </div>
 
                         <div class="row">
                             <label for="salesPrice">Salgspris (kan rettes)</label>
-                            <input type="number" id="salesPrice" name="salesPrice" th:value="${order.salesPrice}">
+                            <input type="number" id="salesPrice" name="salesPrice" th:value="${#numbers.formatDecimal(order.salesPrice, 1, 0)}">
                         </div>
 
                         <div class="row">
@@ -74,14 +74,14 @@
                             <strong th:text="${marginPercent} + ' %'">33 %</strong>
                         </div>
 
-                        <button type="submit">Send tilbud</button>
+                        <button type="submit" th:if="${order.status.name() == 'INQUIRY'}">Send tilbud</button>
                         <a class="button" href="#">Ret mål</a>
                     </form>
                 </div>
 
                 <!-- Parts list -->
                 <div class="card bom">
-                    <h3>Stykliste</h3>
+                    <h2>Stykliste</h2>
                     <p>🔒 Kunden ser først styklisten, når ordren er betalt.</p>
 
                     <table class="requests-table">

@@ -153,6 +153,7 @@ public class OrderMapper {
         }
     }
 
+    // Saves the sales price and changes the status (used when the offer is sent)
     public void updateSalesPrice(int orderId, double salesPrice, Status status) throws DatabaseException {
         String query = "UPDATE orders SET sales_price = ?, status_id = ? WHERE order_id = ?";
 

@@ -80,6 +80,10 @@ public class OrderService {
 
     // Saves the sales price and sets the status to "Tilbud sendt"
     public void sendOffer(int orderId, double salesPrice) throws DatabaseException {
+        Order order = orderMapper.getOrderById(orderId);
+        if (order == null || order.getStatus() != Status.INQUIRY){
+            throw new DatabaseException("Tilbud kan kun sendes på en ny forespørgsel");
+        }
         orderMapper.updateSalesPrice(orderId, salesPrice, Status.OFFER_SENT);
     }
 
