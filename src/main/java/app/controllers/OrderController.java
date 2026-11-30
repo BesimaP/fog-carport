@@ -50,7 +50,7 @@ public class OrderController {
         ctx.attribute("lengths", lengths);
         ctx.attribute("shedWidths", shedWidths);
         ctx.attribute("shedLengths", shedLengths);
-        ctx.render("index.html");
+        ctx.render("index");
 
     }
 
@@ -91,7 +91,7 @@ public class OrderController {
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order,password);
-            ctx.render("order-confirmation.html");
+            ctx.render("order-confirmation");
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
             ctx.attribute("errorMessage", e.getMessage());

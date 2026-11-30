@@ -5,7 +5,6 @@ import app.entities.Status;
 import java.sql.Timestamp;
 
 // Holds customer name and status name from a JOIN, which the Order entity doesn't have
-
 public class OrderDto {
     private int orderId;
     private String name;
