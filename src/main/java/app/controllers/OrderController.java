@@ -28,21 +28,21 @@ public class OrderController {
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
     public void showOrderForm(Context ctx) {
         List<Integer> widths = new ArrayList<>();
-        for (int width = 240; width <= 600; width += 10) {
+        for (int width = 240; width <= 600; width += 30) {
             widths.add(width);
         }
         List<Integer> lengths = new ArrayList<>();
-        for (int length = 240; length <= 780; length += 10) {
+        for (int length = 240; length <= 780; length += 30) {
             lengths.add(length);
         }
 
         // Shed: width and depth (the limits must be agreed in the group)
         List<Integer> shedWidths = new ArrayList<>();
-        for (int shedWidth = 150; shedWidth <= 600; shedWidth += 10) {
+        for (int shedWidth = 150; shedWidth <= 600; shedWidth += 30) {
             shedWidths.add(shedWidth);
         }
         List<Integer> shedLengths = new ArrayList<>();
-        for (int shedLength = 150; shedLength <= 300; shedLength += 10) {
+        for (int shedLength = 150; shedLength <= 300; shedLength += 30) {
             shedLengths.add(shedLength);
         }
 
@@ -56,6 +56,32 @@ public class OrderController {
 
     // Receives the form (POST /order), saves the customer and the order, and shows the confirmation
     public void createOrder(Context ctx) {
+
+        // A measurement is empty if the customer did not choose anything ("Vælg ...")
+        if (ctx.formParam("width").isEmpty()) {
+            ctx.attribute("errorMessage", "Vælg en bredde");
+            ctx.attribute("errorField", "width");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+            return;
+        }
+
+        if (ctx.formParam("length").isEmpty()) {
+            ctx.attribute("errorMessage", "Vælg en længde");
+            ctx.attribute("errorField", "length");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+            return;
+        }
+
+        if (ctx.formParam("height").isEmpty()) {
+            ctx.attribute("errorMessage", "Vælg en højde");
+            ctx.attribute("errorField", "height");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+            return;
+        }
+
         // Read the measurements from the form (formParam gives a String, so we parse to int)
         int width = Integer.parseInt(ctx.formParam("width"));
         int length = Integer.parseInt(ctx.formParam("length"));
@@ -128,9 +154,15 @@ public class OrderController {
     // Puts what the customer wrote back on the page, so the form is not empty after an error
     // (the password is not put back, the customer types it again)
     private void keepFormValues(Context ctx) {
-        ctx.attribute("selectedWidth", Integer.parseInt(ctx.formParam("width")));
-        ctx.attribute("selectedLength", Integer.parseInt(ctx.formParam("length")));
-        ctx.attribute("selectedHeight", Integer.parseInt(ctx.formParam("height")));
+        if (!ctx.formParam("width").isEmpty()) {
+            ctx.attribute("selectedWidth", Integer.parseInt(ctx.formParam("width")));
+        }
+        if (!ctx.formParam("length").isEmpty()) {
+            ctx.attribute("selectedLength", Integer.parseInt(ctx.formParam("length")));
+        }
+        if (!ctx.formParam("height").isEmpty()) {
+            ctx.attribute("selectedHeight", Integer.parseInt(ctx.formParam("height")));
+        }
         ctx.attribute("hasShed", ctx.formParam("hasShed") != null);
         ctx.attribute("selectedShedWidth", Integer.parseInt(ctx.formParam("shedWidth")));
         ctx.attribute("selectedShedLength", Integer.parseInt(ctx.formParam("shedLength")));
