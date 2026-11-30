@@ -32,7 +32,6 @@ public class Main {
             orderController.addRoutes(config);
             adminController.addRoutes(config);
 
-
         }).start(7070);
 
     }

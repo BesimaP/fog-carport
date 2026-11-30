@@ -1,6 +1,7 @@
 package app.controllers;
 
 import app.dto.OrderDto;
+import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
@@ -22,6 +23,7 @@ public class AdminController {
     // Registers the routes this controller handles
     public void addRoutes(JavalinConfig app){
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
+        app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
     }
 
     // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
@@ -53,6 +55,38 @@ public class AdminController {
         } catch (DatabaseException e){
             ctx.attribute("message", e.getMessage());
             ctx.render("admin-orders");
+        }
+    }
+
+    // Shows one request with customer details
+    private void showAdminOrderDetails(Context ctx) {
+
+        // Only logged-in admins may see this page
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null || !user.isAdmin()) {
+            ctx.redirect("/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = orderService.getOrderById(orderId);
+
+            if (order == null) {
+                ctx.attribute("message", "Forespørgslen findes ikke");
+                ctx.render("admin-order-details");
+                return;
+            }
+
+            ctx.attribute("order", order);
+            ctx.attribute("marginPercent", order.getMarginPercent());
+            ctx.render("admin-order-details");
+
+        } catch (NumberFormatException e) {
+            ctx.redirect("/admin/orders");
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
         }
     }
 }
