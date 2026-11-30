@@ -91,9 +91,31 @@ public class AdminController {
         }
     }
 
+    // Saves the sales price and sends the offer (status -> OFFER_SENT)
     private void sendOffer (Context ctx) {
+        // Only logged-in admins may send offers
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null ||!user.isAdmin()){
+            ctx.redirect("/login");
+            return;
+        }
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            double salesPrice = Double.parseDouble(ctx.formParam("salesPrice"));
+            if (salesPrice <= 0){
+                ctx.redirect("/admin/orders/" + orderId);
+                return;
+            }
 
-        ctx.redirect("/admin/orders");
+            orderService.sendOffer(orderId, salesPrice);
+            ctx.redirect("/admin/orders/" + orderId);
+
+        } catch (NumberFormatException | NullPointerException e){
+            ctx.redirect("/admin/orders");
+        } catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
 
     }
 }

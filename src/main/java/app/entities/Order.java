@@ -15,6 +15,7 @@ public class Order {
     private double costPrice;
     private double salesPrice;
     private LocalDateTime createdAt;
+    private static final double MARKUP = 1.5; // 50 % markup on top of the cost price
 
     // Used when reading an order from the database
     public Order(int orderId, User user, int width, int length, int height,
@@ -96,5 +97,14 @@ public class Order {
             return 0;
         }
         return (int) Math.round((salesPrice - costPrice) / salesPrice * 100);
+    }
+
+    // Suggested sales price: cost price + 50 % markup
+    public double getSuggestedSalesPrice(){
+        return Math.round(costPrice * MARKUP);
+    }
+
+    public void setSalesPrice(double salesPrice){
+        this.salesPrice = salesPrice;
     }
 }
