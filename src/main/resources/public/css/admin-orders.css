@@ -199,3 +199,14 @@
     text-decoration: none;
     white-space: nowrap;
 }
+
+/* Customer's comment on the details page */
+.details-comment {
+    margin: 12px 0 0;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 10px;
+    font-size: 15px;
+    color: #1d2733;
+}

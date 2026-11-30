@@ -40,6 +40,11 @@
                 <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
             </div>
 
+            <!-- Line 3: customer's comment, only shown if the customer wrote one -->
+            <p class="details-comment" th:if="${not #strings.isEmpty(order.comment)}">
+                <strong>Kundens kommentar:</strong> <span th:text="${order.comment}">Vil gerne have den lidt højere.</span>
+            </p>
+
         </div>
     </div>
 </main>
