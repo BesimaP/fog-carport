@@ -152,4 +152,20 @@ public class OrderMapper {
             throw new DatabaseException("Ordredetaljerne kunne ikke hentes.");
         }
     }
+
+    // Saves the sales price and changes the status (used when the offer is sent)
+    public void updateSalesPrice(int orderId, double salesPrice, Status status) throws DatabaseException {
+        String query = "UPDATE orders SET sales_price = ?, status_id = ? WHERE order_id = ?";
+
+        try(Connection conn = connectionPool.getConnection();
+            PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setDouble(1, salesPrice);
+            stmt.setInt(2, status.getId());
+            stmt.setInt(3, orderId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Salgsprisen kunne ikke gemmes", e);
+            throw new DatabaseException("Salgsprisen kunne ikke gemmes.");
+        }
+    }
 }
