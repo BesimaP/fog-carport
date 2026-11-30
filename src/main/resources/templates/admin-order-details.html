@@ -45,6 +45,66 @@
                 <strong>Kundens kommentar:</strong> <span th:text="${order.comment}">Vil gerne have den lidt højere.</span>
             </p>
 
+
+            <!-- Drawing, Price, Parts list -->
+            <div class="details-grid">
+                <!-- Drawing -->
+                <div class="card drawing">
+                    <h3>Tegning (set ovenfra)</h3>
+                    <p>Tegningen kommer her</p>
+                </div>
+
+                <!-- Price -->
+                <div class="card price">
+                    <h3>Pris</h3>
+                    <form method="post" th:action="@{/admin/orders/{id}/offer(id=${order.orderId})}">
+
+                        <div class="row">
+                            <span>Kostpris</span>
+                            <span th:text="${order.costPrice} + ' kr.'">14880 kr.</span>
+                        </div>
+
+                        <div class="row">
+                            <label for="salesPrice">Salgspris (kan rettes)</label>
+                            <input type="number" id="salesPrice" name="salesPrice" th:value="${order.salesPrice}">
+                        </div>
+
+                        <div class="row">
+                            <span>Dækningsgrad</span>
+                            <strong th:text="${marginPercent} + ' %'">33 %</strong>
+                        </div>
+
+                        <button type="submit">Send tilbud</button>
+                        <a class="button" href="#">Ret mål</a>
+                    </form>
+                </div>
+
+                <!-- Parts list -->
+                <div class="card bom">
+                    <h3>Stykliste</h3>
+                    <p>🔒 Kunden ser først styklisten, når ordren er betalt.</p>
+
+                    <table class="requests-table">
+                        <thead class="table-header">
+                        <tr>
+                            <th class="column">>Antal</th>
+                            <th class="column">>Materiale</th>
+                            <th class="column">>Længde</th>
+                            <th class="column">>Hjælpetekst</th>
+                        </tr>
+                        </thead>
+                        <tbody class="table-body">
+                        <tr class="table-row" th:each="item : ${orderItems}">
+                            <td class="column"  th:text="${item.quantity}">11</td>
+                            <td class="column"  th:text="${item.material.name}">97x97 mm trykimp. stolpe</td>
+                            <td class="column"  th:text="${item.length}">330</td>
+                            <td class="column"  th:text="${item.description}">Stolper, graves 90 cm ned</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
     </div>
 </main>

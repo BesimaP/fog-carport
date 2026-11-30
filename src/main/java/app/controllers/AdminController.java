@@ -24,17 +24,18 @@ public class AdminController {
     public void addRoutes(JavalinConfig app){
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
         app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
+        app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
     }
 
     // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
     private void showAdminOrders(@NotNull Context ctx) {
 
         // If the user is not logged in, they are directed to the login page. This is a check
-        User user = ctx.sessionAttribute("currentUser");
+        /*User user = ctx.sessionAttribute("currentUser");
         if (user == null || !user.isAdmin()){
             ctx.redirect("/login");
             return;
-        }
+        }*/
 
         // Depending on the status, requests are received or all requests are shown.
         try {
@@ -62,11 +63,11 @@ public class AdminController {
     private void showAdminOrderDetails(Context ctx) {
 
         // Only logged-in admins may see this page
-        User user = ctx.sessionAttribute("currentUser");
+        /*User user = ctx.sessionAttribute("currentUser");
         if (user == null || !user.isAdmin()) {
             ctx.redirect("/login");
             return;
-        }
+        }*/
 
         try {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
@@ -88,5 +89,11 @@ public class AdminController {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
         }
+    }
+
+    private void sendOffer (Context ctx) {
+
+        ctx.render("admin-orders");
+
     }
 }
