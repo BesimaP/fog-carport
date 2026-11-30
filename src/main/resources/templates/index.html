@@ -76,7 +76,8 @@
             <div class="form-row">
                 <div class="field">
                     <label for="shedWidth">Bredde</label>
-                    <select id="shedWidth" name="shedWidth">
+                    <select id="shedWidth" name="shedWidth"
+                            th:classappend="${errorField == 'shed'} ? 'field-error'">
                         <option th:each="shedWidth : ${shedWidths}"
                                 th:value="${shedWidth}"
                                 th:selected="${shedWidth == selectedShedWidth}"
@@ -85,7 +86,8 @@
                 </div>
                 <div class="field">
                     <label for="shedLength">Dybde</label>
-                    <select id="shedLength" name="shedLength">
+                    <select id="shedLength" name="shedLength"
+                            th:classappend="${errorField == 'shed'} ? 'field-error'">
                         <option th:each="shedLength : ${shedLengths}"
                                 th:value="${shedLength}"
                                 th:selected="${shedLength == selectedShedLength}"

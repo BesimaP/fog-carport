@@ -86,11 +86,32 @@ public class OrderController {
             showOrderForm(ctx);
             return;
         }
+
+        // Shed rules: only checked if the customer chose a shed
+        if (shedWidth != null) {
+            String shedError = null;
+            if (height < 240) {
+                shedError = "Med redskabsrum skal højden være mindst 240 cm";
+            } else if (shedWidth > width) {
+                shedError = "Redskabsrummet må ikke være bredere end carporten";
+            } else if (shedLength > length) {
+                shedError = "Redskabsrummet må ikke være dybere end carporten";
+            }
+            if (shedError != null) {
+                ctx.attribute("errorMessage", shedError);
+                ctx.attribute("errorField", "shed");
+                keepFormValues(ctx);
+                showOrderForm(ctx);
+                return;
+            }
+        }
+
         User user = new User(name, email, phone, address, null);
         Order order = new Order(user, width, length, height, shedWidth, shedLength, comment);
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order,password);
+            ctx.attribute("order", order);
             ctx.render("order-confirmation");
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
