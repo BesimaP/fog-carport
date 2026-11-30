@@ -91,6 +91,7 @@ public class OrderController {
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order,password);
+            ctx.attribute("order", order);
             ctx.render("order-confirmation");
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
