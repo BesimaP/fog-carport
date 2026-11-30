@@ -24,6 +24,7 @@ public class AdminController {
     public void addRoutes(JavalinConfig app){
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
         app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
+        app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
     }
 
     // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
@@ -88,5 +89,56 @@ public class AdminController {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
         }
+    }
+
+    // Saves the sales price and sends the offer (status -> OFFER_SENT)
+    private void sendOffer (Context ctx) {
+        // Only logged-in admins may send offers
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null ||!user.isAdmin()){
+            ctx.redirect("/login");
+            return;
+        }
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            String salesPriceParam = ctx.formParam("salesPrice");
+
+            // The price field must not be empty
+            if (salesPriceParam == null|| salesPriceParam.isBlank()){
+                showPriceError(ctx, orderId, "Skriv en salgspris");
+                return;
+            }
+
+            double salesPrice = Double.parseDouble(salesPriceParam);
+
+            // The price must be a positive number
+            if(salesPrice <= 0){
+                showPriceError(ctx, orderId, "Salgsprisen skal være større end 0");
+                return;
+            }
+
+            orderService.sendOffer(orderId, salesPrice);
+            ctx.redirect("/admin/orders/" + orderId);
+
+        } catch (NumberFormatException e){
+            ctx.redirect("/admin/orders");
+        } catch (DatabaseException e){
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
+
+    }
+
+    // Shows the details page again with an error message in the price box
+    private void showPriceError(Context ctx, int orderId, String message) throws DatabaseException {
+        Order order = orderService.getOrderById(orderId);
+        if (order == null){
+            ctx.redirect("/admin/orders");
+            return;
+        }
+        ctx.attribute("order", order);
+        ctx.attribute("marginPercent", order.getMarginPercent());
+        ctx.attribute("priceError", message);
+        ctx.render("admin-order-details");
     }
 }
