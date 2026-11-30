@@ -10,7 +10,15 @@
     <div class="card">
         <h1>Tak for din forespørgsel</h1>
         <p>Vi har modtaget dine mål og dine oplysninger.</p>
-        <p>En sælger fra Fog kontakter dig snarest med et tilbud.</p>
+        <h2>Dine valg</h2>
+        <ul>
+            <li th:text="'Bredde: ' + ${order.width} + ' cm'"></li>
+            <li th:text="'Længde: ' + ${order.length} + ' cm'"></li>
+            <li th:text="'Højde: ' + ${order.height} + ' cm'"></li>
+            <li th:if="${order.shedWidth != null}"
+                th:text="'Redskabsrum: ' + ${order.shedWidth} + ' x ' + ${order.shedLength} + ' cm'"></li>
+        </ul>
+        <p>En af vores sælgere kontakter dig snarest med et tilbud.</p>
         <a href="/">Tilbage til forsiden</a>
     </div>
 </main>
