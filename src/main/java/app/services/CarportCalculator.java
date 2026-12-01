@@ -79,9 +79,9 @@ public class CarportCalculator {
         return length;
     }
 
-    // Rafters count
+    // Rafters count: about 55 cm apart, with a rafter at both ends
     public int getRafterCount() {
-        return (int) Math.ceil((double) length / RAFTER_DISTANCE) + 1;
+        return (int) Math.round(length / (double) RAFTER_DISTANCE) + 1;
     }
 
     // Rafters length
