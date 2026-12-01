@@ -6,7 +6,45 @@
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
 <main>
-    <!-- Customer sees their orders here -->
+    <div class="card">
+        <h2>Mine ordrer</h2>
+        <p>Logget ind som <strong th:text="${session.currentUser.name}"></strong></p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Nr.</th>
+                    <th>Dato</th>
+                    <th>Mål</th>
+                    <th>Status</th>
+                    <th>Pris</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${order.orderId}"></td>
+                    <td th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}"></td>
+                    <td th:text="${order.width + ' x ' + order.length + ' cm'}"></td>
+                    <td th:text="${order.status.displayName}"></td>
+                    <!-- No price yet while the order is an inquiry -->
+                    <td th:if="${order.status.name() == 'INQUIRY'}">Afventer tilbud</td>
+                    <td th:unless="${order.status.name() == 'INQUIRY'}"
+                        th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA') + ' kr.'}"></td>
+                    <td>
+                        <!-- Only orders with an offer have a page to see -->
+                        <a class="button"
+                           th:unless="${order.status.name() == 'INQUIRY'}"
+                           th:href="@{/my-orders/{id}(id=${order.orderId})}">Se ordre</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6">Du har ingen ordrer endnu</td>
+                </tr>
+            </tbody>
+
+        </table>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout.html :: footer}"></footer>
