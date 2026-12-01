@@ -6,7 +6,68 @@
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
 <main>
-    <!-- Customer sees the offer here -->
+    <div class="requests-page">
+
+        <!-- Shown if the order number does not exist -->
+        <div th:if="${message}">
+            <p class="error" th:text="${message}">Forespørgslen findes ikke</p>
+            <a class="back-link" th:href="@{/my-orders}">← Tilbage til mine ordrer</a>
+        </div>
+
+        <!-- Shown only if the order exists -->
+        <div th:if="${order}">
+
+            <!-- Line 1: title and status badge -->
+            <div class="details-row">
+                <h1 class="details-title">
+                    Ordre <span th:text="${order.orderId}">1042</span>
+                </h1>
+                <span class="status-badge" th:classappend="'status-' + ${order.status}"
+                      th:text="${order.status.displayName}">Forespørgsel</span>
+            </div>
+
+            <!-- Line 2: measurements and back link -->
+            <div class="details-row">
+                <p class="details-info">
+                    <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
+
+                    <span th:if="${order.shedWidth != null}"
+                          th:text="', redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">, redskabsrum 300 × 210 cm</span>
+                </p>
+                <a class="back-link" th:href="@{/my-orders}">← Tilbage til mine ordrer</a>
+            </div>
+
+            <!-- Line 3: the customer's own comment, only shown if they wrote one -->
+            <p class="details-comment" th:if="${not #strings.isEmpty(order.comment)}">
+                <strong>Din kommentar:</strong> <span th:text="${order.comment}">Vil gerne have den lidt højere.</span>
+            </p>
+
+
+            <!-- Drawing, Price, Parts list -->
+            <div class="details-grid">
+                <!-- Drawing -->
+                <div class="card drawing">
+                    <h2>Tegning (set ovenfra)</h2>
+                    <div th:utext="${svgTop}"></div>
+                </div>
+
+                <!-- Price -->
+                <div class="card price">
+                    <h2>Pris</h2>
+                    <p th:if="${order.status.name() == 'INQUIRY'}">Afventer tilbud</p>
+                    <p th:unless="${order.status.name() == 'INQUIRY'}"
+                       th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">19.900 kr.</p>
+                </div>
+
+                <!-- Parts list -->
+                <div class="card bom">
+                    <h2>Stykliste</h2>
+                    <p>🔒 Du kan se styklisten, når ordren er betalt.</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout.html :: footer}"></footer>
