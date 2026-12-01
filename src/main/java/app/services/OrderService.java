@@ -78,6 +78,11 @@ public class OrderService {
         return order;
     }
 
+    // Returns all orders for the logged in customer
+    public List<Order> getOrdersByUser(User user) throws DatabaseException {
+        return orderMapper.getOrdersByUser(user);
+    }
+
     // Saves the sales price and sets the status to "Tilbud sendt"
     public void sendOffer(int orderId, double salesPrice) throws DatabaseException {
         Order order = orderMapper.getOrderById(orderId);

@@ -26,7 +26,7 @@ public class UserService {
         try (Connection connection = connectionPool.getConnection()) {
             User user = userMapper.getUserByEmail(email, connection);
             if (user == null || !BCrypt.checkpw(password, user.getPasswordHash())) {
-                throw new DatabaseException("Forkert email eller adgangskode");
+                throw new DatabaseException("Forkert e-mail eller adgangskode");
             }
             return user;
         } catch (SQLException e) {

@@ -19,11 +19,12 @@ public class UserController {
     public void addRoutes(JavalinConfig config) {
         config.routes.get("/login", ctx -> showLoginPage(ctx));
         config.routes.post("/login", ctx -> login(ctx));
+        config.routes.get("/logout", ctx -> logout(ctx));
     }
 
     // Shows the login page(GET /login)
     public void showLoginPage(Context ctx) {
-        ctx.render("login.html");
+        ctx.render("login");
     }
 
     // Logs the user in (POST /login) and saves the user in the session
@@ -36,13 +37,24 @@ public class UserController {
             User user = userService.login(email, password);
             // Remember the user while the browser is open
             ctx.sessionAttribute("currentUser", user);
-            ctx.redirect("/");
+            // Admins go to the request list, customers go to their own orders
+            if (user.isAdmin()) {
+                ctx.redirect("/admin/orders");
+            } else {
+                ctx.redirect("/my-orders");
+            }
         } catch (DatabaseException e) {
             // Wrong email or password: show the login page again with a message
             ctx.attribute("errorMessage", e.getMessage());
             ctx.attribute("email", email);
-            ctx.render("login.html");
+            ctx.render("login");
         }
+    }
+
+    // Logs the user out (GET /logout) by deleting the session
+    public void logout(Context ctx) {
+        ctx.req().getSession().invalidate();
+        ctx.redirect("/");
     }
 }
 
