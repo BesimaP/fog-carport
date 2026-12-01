@@ -5,12 +5,13 @@ public class CarportCalculator {
     public static final int FRONT_OVERHANG = 100;
     public static final int BACK_OVERHANG  = 30;
     public static final int BURIED_DEPTH   = 90;
+    public static final int RAFTER_DISTANCE = 55;
 
     private final int width;
     private final int length;
     private final int height;
     private final int shedWidth;   // tool shed width (0 = no tool shed)
-    private final int shedDepth;   // tool shed depth  (0 = no tool shed)
+    private final int shedLength;   // tool shed length (0 = no tool shed)
 
     // For drawing
     public CarportCalculator(int width, int length) {
@@ -21,17 +22,19 @@ public class CarportCalculator {
     public CarportCalculator(int width, int length, int height) {
         this(width, length, height, 0, 0);
     }
-    public CarportCalculator(int width, int length, int height, int shedWidth, int shedDepth) {
+
+    // Carport with all measurements, including an optional tool shed
+    public CarportCalculator(int width, int length, int height, int shedWidth, int shedLength) {
         this.width = width;
         this.length = length;
         this.height = height;
         this.shedWidth = shedWidth;
-        this.shedDepth = shedDepth;
+        this.shedLength = shedLength;
     }
 
     // Has a tool shed?
     public boolean hasShed() {
-        return shedWidth > 0 && shedDepth > 0;
+        return shedWidth > 0 && shedLength > 0;
     }
 
     // Maximum distance between posts
@@ -48,11 +51,15 @@ public class CarportCalculator {
         return height + BURIED_DEPTH;
     }
 
+    // Posts on one side of the carport (without tool shed posts)
+    public int getPostsPerSide() {
+        int span = length - FRONT_OVERHANG - BACK_OVERHANG;
+        return (int) Math.ceil((double) span / getMaxPostDistance()) + 1;
+    }
+
     // Posts count
     public int getTotalPosts(){
-        int span = length - FRONT_OVERHANG - BACK_OVERHANG;
-        int postsPerSide = (int) Math.ceil((double) span / getMaxPostDistance()) + 1;
-        int numberOfPosts = postsPerSide * 2;
+        int numberOfPosts = getPostsPerSide() * 2;
 
         if (hasShed()) {
             numberOfPosts += 2;  // tool shed (internal corners)
@@ -74,7 +81,7 @@ public class CarportCalculator {
 
     // Rafters count
     public int getRafterCount() {
-        return (int) Math.ceil((double) length / 55);
+        return (int) Math.ceil((double) length / RAFTER_DISTANCE);
     }
 
     // Rafters length
