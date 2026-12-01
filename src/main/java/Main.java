@@ -5,6 +5,7 @@ import app.controllers.UserController;
 import app.persistence.ConnectionPool;
 import app.persistence.OrderMapper;
 import app.persistence.UserMapper;
+import app.persistence.*;
 import app.services.OrderService;
 import app.services.UserService;
 import io.javalin.Javalin;
@@ -21,7 +22,9 @@ public class Main {
         // Create the objects once (mappers -> service -> controller)
         UserMapper userMapper = new UserMapper(connectionPool);
         OrderMapper orderMapper = new OrderMapper(connectionPool);
-        OrderService orderService = new OrderService(connectionPool, userMapper, orderMapper);
+        MaterialMapper materialMapper = new MaterialMapper(connectionPool);
+        OrderItemMapper orderItemMapper = new OrderItemMapper(connectionPool);
+        OrderService orderService = new OrderService(connectionPool, userMapper, orderMapper, materialMapper, orderItemMapper);
         OrderController orderController = new OrderController(orderService);
         AdminController adminController = new AdminController(orderService);
         UserService userService = new UserService(connectionPool, userMapper);
