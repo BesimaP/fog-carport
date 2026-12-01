@@ -38,6 +38,9 @@
                            th:href="@{/my-orders/{id}(id=${order.orderId})}">Se ordre</a>
                     </td>
                 </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6">Du har ingen ordrer endnu</td>
+                </tr>
             </tbody>
 
         </table>
