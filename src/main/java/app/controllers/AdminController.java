@@ -81,6 +81,7 @@ public class AdminController {
 
             ctx.attribute("order", order);
             ctx.attribute("marginPercent", order.getMarginPercent());
+            ctx.attribute("orderItems", orderService.getOrderItems(orderId));
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
@@ -138,6 +139,7 @@ public class AdminController {
         }
         ctx.attribute("order", order);
         ctx.attribute("marginPercent", order.getMarginPercent());
+        ctx.attribute("orderItems", orderService.getOrderItems(orderId));
         ctx.attribute("priceError", message);
         ctx.render("admin-order-details");
     }
