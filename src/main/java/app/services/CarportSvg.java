@@ -1,19 +1,17 @@
 package app.services;
 
 public class CarportSvg {
-    private static final double MAX_POST_DISTANCE = 220; // rem table, 6 m width
-    private static final double FRONT_OVERHANG = 100;    // CP01 p. 10
-    private static final double BACK_OVERHANG = 30;      // CP01 p. 10
-    private static final double RAFTER_DISTANCE = 55;    // CP01 p. 10
     private static final String MEASURE_STYLE = "stroke:black; stroke-width:1";
     private int width;
     private int length;
     private Svg svg;
+    private CarportCalculator calculator;
 
     // Creates the drawing of the carport seen from above, based on its width and length in cm
     public CarportSvg(int width, int length) {
         this.width = width;
         this.length = length;
+        calculator = new CarportCalculator(width, length);
         // The viewBox starts at -80 -50, so there is room for the measurements
         // to the left of and above the carport, which still starts at (0, 0)
         svg = new Svg("-80 -50 " + (length + 100) + " " + (width + 130), "100%");
@@ -38,25 +36,34 @@ public class CarportSvg {
         svg.addRectangle(0, width - 35 - 4.5, 4.5, length, "fill:#bbb; stroke:black");
     }
 
-    // Draws a rafter every 55 cm along the length (CP01)
+    // Calculates the distance between the rafters, so the first and last rafter sit at the ends
+    private double getRafterDistance() {
+        return (length - 4.5) / (calculator.getRafterCount() - 1);
+    }
+
+    // Draws the rafters evenly along the length, as many as the calculator says (about 55 cm apart, CP01)
     private void addRafters(){
-        for(double x = 0; x < length; x += RAFTER_DISTANCE){
+        int rafters = calculator.getRafterCount();
+        double distance = getRafterDistance();
+
+        for (int i = 0; i < rafters; i++) {
+            double x = i * distance;
             svg.addRectangle(x, 0, width, 4.5, "fill:#ddd; stroke:black");
         }
     }
 
-    // Calculates the number of spaces between the posts on one side (max 220 cm each)
+    // Calculates the number of spaces between the posts on one side (the calculator chooses the max distance from the width)
     private int getPostSpaces() {
-        return (int) Math.ceil((length - FRONT_OVERHANG - BACK_OVERHANG) / MAX_POST_DISTANCE);
+        return calculator.getPostsPerSide() - 1;
     }
 
     // Draws the posts on both beams, evenly spaced between the front and back overhang
     private void addPosts(){
         int spaces = getPostSpaces();
-        double distance = (length - FRONT_OVERHANG - BACK_OVERHANG) / spaces;
+        double distance = (double) (length - CarportCalculator.FRONT_OVERHANG - CarportCalculator.BACK_OVERHANG) / spaces;
 
         for (int i = 0; i <= spaces; i++) {
-            double x = FRONT_OVERHANG + i * distance;
+            double x = CarportCalculator.FRONT_OVERHANG + i * distance;
             svg.addRectangle(x, 35, 10, 10, "fill:#013d7a");
             svg.addRectangle(x, width - 35 - 10, 10, 10, "fill:#013d7a");
         }
@@ -65,8 +72,8 @@ public class CarportSvg {
     // Draws the perforated strap (hulbånd) as two dashed lines crossing between
     // the centers of the first and last posts (CP01 p. 10)
     private void addPerforatedStrap() {
-        double firstPost = FRONT_OVERHANG + 5;
-        double lastPost = length - BACK_OVERHANG + 5;
+        double firstPost = CarportCalculator.FRONT_OVERHANG + 5;
+        double lastPost = length - CarportCalculator.BACK_OVERHANG + 5;
         String style = "stroke:#555; stroke-width:2; stroke-dasharray:10 6";
         svg.addLine(firstPost, 40, lastPost, width - 40, style);
         svg.addLine(firstPost, width - 40, lastPost, 40, style);
@@ -74,12 +81,15 @@ public class CarportSvg {
 
     // Draws the measurements: rafter distances on top, length below and width to the left
     private void addMeasurements() {
-        // Rafter distances on top, one "55" between each pair of rafters
+        // Rafter distances on top, the distance written between each pair of rafters
+        int rafters = calculator.getRafterCount();
+        double distance = getRafterDistance();
         svg.addLine(0, -20, length, -20, MEASURE_STYLE);
-        for (double x = 0; x < length; x += RAFTER_DISTANCE) {
+        for (int i = 0; i < rafters; i++) {
+            double x = i * distance;
             svg.addLine(x, -28, x, -12, MEASURE_STYLE);
-            if (x + RAFTER_DISTANCE < length) {
-                svg.addText(x + RAFTER_DISTANCE / 2, -26, 0, "55");
+            if (i < rafters - 1) {
+                svg.addText(x + distance / 2, -26, 0, String.valueOf(Math.round(distance)));
             }
         }
 
