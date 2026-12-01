@@ -32,9 +32,8 @@
                     <td th:unless="${order.status.name() == 'INQUIRY'}"
                         th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA') + ' kr.'}"></td>
                     <td>
-                        <!-- Only orders with an offer have a page to see -->
+                        <!-- Every order has a page with the drawing, also while it waits for an offer -->
                         <a class="button"
-                           th:unless="${order.status.name() == 'INQUIRY'}"
                            th:href="@{/my-orders/{id}(id=${order.orderId})}">Se ordre</a>
                     </td>
                 </tr>
