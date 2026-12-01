@@ -81,7 +81,7 @@ public class CarportCalculator {
 
     // Rafters count
     public int getRafterCount() {
-        return (int) Math.ceil((double) length / RAFTER_DISTANCE);
+        return (int) Math.ceil((double) length / RAFTER_DISTANCE) + 1;
     }
 
     // Rafters length
