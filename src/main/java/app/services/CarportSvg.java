@@ -6,17 +6,23 @@ public class CarportSvg {
     private int length;
     private Svg svg;
     private CarportCalculator calculator;
+    private Integer shedWidth;   // null when the customer has not chosen a tool shed
+    private Integer shedLength;  // null when the customer has not chosen a tool shed
 
-    // Creates the drawing of the carport seen from above, based on its width and length in cm
-    public CarportSvg(int width, int length) {
+    // Creates the drawing of the carport seen from above, based on its measurements in cm
+    // shedWidth and shedLength are null when there is no tool shed
+    public CarportSvg(int width, int length, Integer shedWidth, Integer shedLength) {
         this.width = width;
         this.length = length;
+        this.shedWidth = shedWidth;
+        this.shedLength = shedLength;
         calculator = new CarportCalculator(width, length);
         // The viewBox starts at -80 -50, so there is room for the measurements
         // to the left of and above the carport, which still starts at (0, 0)
         svg = new Svg("-80 -50 " + (length + 100) + " " + (width + 130), "100%");
         addRafters();
         addBeams();
+        addShed();
         addPosts();
         addPerforatedStrap();
         addMeasurements();
@@ -67,6 +73,25 @@ public class CarportSvg {
             svg.addRectangle(x, 35, 10, 10, "fill:#013d7a");
             svg.addRectangle(x, width - 35 - 10, 10, 10, "fill:#013d7a");
         }
+    }
+
+    // Draws the tool shed at the back of the carport, between the beams, with a post in each
+    // front corner and a door post in the middle (the back wall uses the last carport posts)
+    private void addShed() {
+        if (shedWidth == null || shedLength == null) {
+            return;
+        }
+        double backX = length - CarportCalculator.BACK_OVERHANG + 10;
+        double frontX = Math.max(0, backX - shedLength);
+        double depth = backX - frontX;
+        double sideWidth = Math.min(shedWidth, width - 70); // the shed cannot be wider than the space between the beams
+
+        svg.addRectangle(frontX, 35, sideWidth, depth, "fill:#f2a900; fill-opacity:0.25; stroke:black; stroke-width:2");
+        svg.addText(frontX + depth / 2, 35 + sideWidth / 2, 0, "Redskabsrum");
+
+        svg.addRectangle(frontX, 35, 10, 10, "fill:#013d7a");
+        svg.addRectangle(frontX, 35 + sideWidth - 10, 10, 10, "fill:#013d7a");
+        svg.addRectangle(frontX, 35 + sideWidth / 2 - 5, 10, 10, "fill:#013d7a");
     }
 
     // Draws the perforated strap (hulbånd) as two dashed lines crossing between
