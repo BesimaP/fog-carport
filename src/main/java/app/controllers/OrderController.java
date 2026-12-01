@@ -3,6 +3,7 @@ package app.controllers;
 import app.entities.Order;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -24,6 +25,7 @@ public class OrderController {
         config.routes.get("/", ctx -> showOrderForm(ctx));
         config.routes.post("/order", ctx -> createOrder(ctx));
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
+        config.routes.get("/my-orders/{id}", ctx -> showOrderDetails(ctx));
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
@@ -137,7 +139,7 @@ public class OrderController {
         Order order = new Order(user, width, length, height, shedWidth, shedLength, comment);
         // Save the customer and the order in the database
         try {
-            orderService.placeOrder(order,password);
+            orderService.placeOrder(order, password);
             ctx.attribute("order", order);
             ctx.render("order-confirmation");
         } catch (DatabaseException e) {
@@ -165,6 +167,40 @@ public class OrderController {
             List<Order> orders = orderService.getOrdersByUser(user);
             ctx.attribute("orders", orders);
             ctx.render("order");
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
+    }
+
+    // Shows one of the logged in customer's orders with the drawing (GET /my-orders/{id})
+    public void showOrderDetails(Context ctx) {
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null) {
+            ctx.redirect("/login");
+            return;
+        }
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = orderService.getOrderById(orderId);
+            if (order == null) {
+                ctx.attribute("message", "Forespørgslen findes ikke");
+                ctx.render("order-details");
+                return;
+            }
+            if (order.getUser().getUserId() != user.getUserId()) {
+                ctx.redirect("/my-orders");
+                return;
+            }
+            String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
+                    order.getShedWidth(), order.getShedLength()).toString();
+
+            ctx.attribute("order", order);
+            ctx.attribute("svgTop", svgTop);
+            ctx.render("order-details");
+
+        } catch (NumberFormatException e) {
+            ctx.redirect("/my-orders");
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
