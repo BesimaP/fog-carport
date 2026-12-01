@@ -1,15 +1,13 @@
 package app.persistence;
 
 import app.entities.Material;
+import app.exceptions.DatabaseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.awt.image.DataBufferShort;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.DateTimeException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +23,7 @@ public class MaterialMapper {
     }
 
     // Returns all materials (the calculator picks the ones it needs)
-    public List<Material> getAllMaterials() {
+    public List<Material> getAllMaterials() throws DatabaseException {
         String query = "SELECT * FROM material";
         List<Material> materials = new ArrayList<>();
 
@@ -43,7 +41,7 @@ public class MaterialMapper {
             }
         } catch (SQLException e) {
             logger.error("Materialerne kunne ikke hentes", e);
-            throw new DateTimeException("Materialerne kunne ikke hentes.");
+            throw new DatabaseException("Materialerne kunne ikke hentes.");
         }
         return materials;
     }

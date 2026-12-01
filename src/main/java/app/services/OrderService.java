@@ -28,8 +28,10 @@ public class OrderService {
         this.orderItemMapper = orderItemMapper;
     }
 
-    // Saves the user and the order in one transaction (all or nothing)
+    // Saves the user, the order and the parts list in one transaction (all or nothing)
     public Order placeOrder(Order order, String password) throws DatabaseException {
+        List<Material> materials = materialMapper.getAllMaterials();
+
         try (Connection connection = connectionPool.getConnection()) {
             try {
                 connection.setAutoCommit(false);
@@ -47,6 +49,7 @@ public class OrderService {
                 }
 
                 orderMapper.createOrder(order, connection);
+                createPartsList(order, materials, connection);
                 connection.commit();
                 return order;
             } catch (DatabaseException e) {
@@ -71,27 +74,21 @@ public class OrderService {
         return orderMapper.getOrdersByStatus(Status.INQUIRY).size();
     }
 
-    // Retrieves one order. Makes the parts list the first time the order is opened,
-    // and uses the suggested price if no sales price is set yet
+    // Retrieves one order. If no sales price is set yet, the suggested price is used
     public Order getOrderById(int orderId) throws DatabaseException {
         Order order = orderMapper.getOrderById(orderId);
-        if (order == null) {
-            return null;
-        }
-        if (orderItemMapper.getOrderItemsByOrderId(orderId).isEmpty()) {
-            createPartsList(order);
-            order = orderMapper.getOrderById(orderId);
-        }
-
-        if (order.getSalesPrice() == 0) {
+        if (order != null && order.getSalesPrice() == 0) {
             order.setSalesPrice(order.getSuggestedSalesPrice());
+
         }
         return order;
+
     }
 
 
-    // Calculates the parts list and saves it together with the cost price (all or nothing)
-    private void createPartsList(Order order) throws DatabaseException {
+    // Calculates the parts list and saves it with the cost price.
+    // Uses the connection from placeOrder, so it is part of the same transaction
+    private void createPartsList(Order order, List<Material> materials, Connection connection) throws DatabaseException {
         // The shed is optional, so use 0 when there is no shed
         int shedWidth = 0;
         int shedLength = 0;
@@ -103,8 +100,7 @@ public class OrderService {
         CarportCalculator calculator = new CarportCalculator(
                 order.getWidth(), order.getLength(), order.getHeight(), shedWidth, shedLength);
 
-        // Get the materials from the database
-        List<Material> materials = materialMapper.getAllMaterials();
+        // Find the materials the calculator needs
         Material post = findMaterial(materials, "1001");
         Material wood = findMaterial(materials, "1002");
 
@@ -118,20 +114,8 @@ public class OrderService {
                 "Spær, monteres på remmen ca. 55 cm fra hinanden"));
 
         double costPrice = calcCostPrice(items);
-
-        try (Connection connection = connectionPool.getConnection()) {
-            try {
-                connection.setAutoCommit(false);
-                orderItemMapper.createOrderItems(order.getOrderId(), items, connection);
-                orderMapper.updateCostPrice(order.getOrderId(), costPrice, connection);
-                connection.commit();
-            } catch (DatabaseException e) {
-                connection.rollback();
-                throw e;
-            }
-        } catch (SQLException e) {
-            throw new DatabaseException("Kunne ikke gemme styklisten", e.getMessage());
-        }
+        orderItemMapper.createOrderItems(order.getOrderId(), items, connection);
+        orderMapper.updateCostPrice(order.getOrderId(), costPrice, connection);
     }
 
     // Finds one material in the list by its item number
