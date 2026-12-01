@@ -1,10 +1,12 @@
 import app.configuration.ThymeleafConfig;
 import app.controllers.AdminController;
 import app.controllers.OrderController;
+import app.controllers.UserController;
 import app.persistence.ConnectionPool;
 import app.persistence.OrderMapper;
 import app.persistence.UserMapper;
 import app.services.OrderService;
+import app.services.UserService;
 import io.javalin.Javalin;
 import io.javalin.rendering.template.JavalinThymeleaf;
 
@@ -22,6 +24,8 @@ public class Main {
         OrderService orderService = new OrderService(connectionPool, userMapper, orderMapper);
         OrderController orderController = new OrderController(orderService);
         AdminController adminController = new AdminController(orderService);
+        UserService userService = new UserService(connectionPool, userMapper);
+        UserController userController = new UserController(userService);
 
         Javalin.create(config -> {
 
@@ -31,6 +35,7 @@ public class Main {
             // Each controller registers its own routes
             orderController.addRoutes(config);
             adminController.addRoutes(config);
+            userController.addRoutes(config);
 
         }).start(7070);
 
