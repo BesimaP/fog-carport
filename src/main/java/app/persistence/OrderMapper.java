@@ -153,6 +153,39 @@ public class OrderMapper {
         }
     }
 
+    // Returns all orders for one customer, newest first
+    public List<Order> getOrdersByUser(User user) throws DatabaseException {
+        List<Order> orders = new ArrayList<>();
+        String query = "SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC";
+
+        try (Connection conn = connectionPool.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, user.getUserId());
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                Order order = new Order(
+                        rs.getInt("order_id"),
+                        user,
+                        rs.getInt("width"),
+                        rs.getInt("length"),
+                        rs.getInt("height"),
+                        rs.getObject("shed_width", Integer.class),
+                        rs.getObject("shed_length", Integer.class),
+                        rs.getString("comment"),
+                        Status.fromId(rs.getInt("status_id")),
+                        rs.getDouble("cost_price"),
+                        rs.getDouble("sales_price"),
+                        rs.getTimestamp("created_at").toLocalDateTime());
+                orders.add(order);
+            }
+        } catch (SQLException e) {
+            logger.error("Kunne ikke hente kundens ordrer", e);
+            throw new DatabaseException("Kunne ikke hente dine ordrer");
+        }
+        return orders;
+    }
+
     // Saves the sales price and changes the status (used when the offer is sent)
     public void updateSalesPrice(int orderId, double salesPrice, Status status) throws DatabaseException {
         String query = "UPDATE orders SET sales_price = ?, status_id = ? WHERE order_id = ?";
@@ -166,6 +199,19 @@ public class OrderMapper {
         } catch (SQLException e) {
             logger.error("Salgsprisen kunne ikke gemmes", e);
             throw new DatabaseException("Salgsprisen kunne ikke gemmes.");
+        }
+    }
+
+    // Saves the cost price. Uses the connection from the service (transaction)
+    public void updateCostPrice(int orderId, double costPrice, Connection connection) throws DatabaseException {
+        String query = "UPDATE orders SET cost_price = ? WHERE order_id = ?";
+        try(PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setDouble(1, costPrice);
+            stmt.setInt(2, orderId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Kostprisen kunne ikke gemmes", e);
+            throw new DatabaseException("Kostprisen kunne ikke gemmes.");
         }
     }
 }

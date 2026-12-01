@@ -23,6 +23,7 @@ public class OrderController {
     public void addRoutes(JavalinConfig config) {
         config.routes.get("/", ctx -> showOrderForm(ctx));
         config.routes.post("/order", ctx -> createOrder(ctx));
+        config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
@@ -149,6 +150,25 @@ public class OrderController {
             showOrderForm(ctx);
         }
 
+    }
+
+    // Shows the logged in customer's orders (GET /my-orders)
+    public void showMyOrders(Context ctx) {
+        // Only logged in users may see this page, others are sent to login
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null) {
+            ctx.redirect("/login");
+            return;
+        }
+
+        try {
+            List<Order> orders = orderService.getOrdersByUser(user);
+            ctx.attribute("orders", orders);
+            ctx.render("order");
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
     }
 
     // Puts what the customer wrote back on the page, so the form is not empty after an error

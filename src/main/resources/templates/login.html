@@ -6,7 +6,22 @@
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
 <main>
-    <!-- Login form -->
+    <form class="card login-card" action="/login" method="post">
+        <h2>Log ind</h2>
+        <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" th:value="${email}" type="email" placeholder="Email" required>
+        </div>
+
+        <div class="field">
+            <label for="password">Adgangskode</label>
+            <input id="password" name="password" type="password" placeholder="Adgangskode" required>
+        </div>
+
+        <button type="submit" class="submit-button">Log ind</button>
+    </form>
 </main>
 
 <footer th:replace="~{fragments/layout.html :: footer}"></footer>
