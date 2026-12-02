@@ -3,11 +3,14 @@ package app.persistence;
 import app.entities.Order;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+
 import java.sql.*;
+
 import app.dto.OrderDto;
 import app.entities.Status;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +28,7 @@ public class OrderMapper {
     // Saves a new order in the database and sets the generated id on the order
     public Order createOrder(Order order, Connection connection) throws DatabaseException {
         String sql = "INSERT INTO orders (user_id, width, length, height, shed_width, shed_length, comment, status_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-        try(PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setInt(1, order.getUser().getUserId());
             ps.setInt(2, order.getWidth());
             ps.setInt(3, order.getLength());
@@ -58,16 +61,16 @@ public class OrderMapper {
                 "WHERE orders.status_id = ? " +
                 "ORDER BY orders.created_at DESC";
 
-        try(Connection conn = connectionPool.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (Connection conn = connectionPool.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
 
             stmt.setInt(1, status.getId());
             ResultSet rs = stmt.executeQuery();
-            while(rs.next()){
+            while (rs.next()) {
                 orders.add(toOrderDto(rs));
             }
 
-        } catch (SQLException e){
+        } catch (SQLException e) {
             logger.error("Kunne ikke hente ordrer med status {}", status, e);
             throw new DatabaseException("Kunne ikke hente forespørgsler");
         }
@@ -87,7 +90,7 @@ public class OrderMapper {
         try (Connection conn = connectionPool.getConnection();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             ResultSet rs = stmt.executeQuery();
-            while (rs.next()){
+            while (rs.next()) {
                 orders.add(toOrderDto(rs));
             }
         } catch (SQLException e) {
@@ -190,8 +193,8 @@ public class OrderMapper {
     public void updateSalesPrice(int orderId, double salesPrice, Status status) throws DatabaseException {
         String query = "UPDATE orders SET sales_price = ?, status_id = ? WHERE order_id = ?";
 
-        try(Connection conn = connectionPool.getConnection();
-            PreparedStatement stmt = conn.prepareStatement(query)) {
+        try (Connection conn = connectionPool.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setDouble(1, salesPrice);
             stmt.setInt(2, status.getId());
             stmt.setInt(3, orderId);
@@ -205,13 +208,28 @@ public class OrderMapper {
     // Saves the cost price. Uses the connection from the service (transaction)
     public void updateCostPrice(int orderId, double costPrice, Connection connection) throws DatabaseException {
         String query = "UPDATE orders SET cost_price = ? WHERE order_id = ?";
-        try(PreparedStatement stmt = connection.prepareStatement(query)) {
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setDouble(1, costPrice);
             stmt.setInt(2, orderId);
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Kostprisen kunne ikke gemmes", e);
             throw new DatabaseException("Kostprisen kunne ikke gemmes.");
+        }
+    }
+
+    // Changes the status of one order
+    public void updateStatus(int orderId, Status status) throws DatabaseException {
+        String query = "UPDATE orders SET status_id = ? WHERE order_id = ? ";
+
+        try (Connection conn = connectionPool.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+            stmt.setInt(1, status.getId());
+            stmt.setInt(2, orderId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Status kunne ikke opdateres", e);
+            throw new DatabaseException("Status kunne ikke opdateres");
         }
     }
 }

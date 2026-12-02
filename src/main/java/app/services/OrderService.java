@@ -162,4 +162,13 @@ public class OrderService {
         orderMapper.updateSalesPrice(orderId, salesPrice, Status.OFFER_SENT);
     }
 
+    // Sets the order to "Betalt" if the offer has been sent
+    public void payOrder(int orderId) throws DatabaseException {
+        Order order = orderMapper.getOrderById(orderId);
+        if (order == null || order.getStatus() != Status.OFFER_SENT) {
+            throw new DatabaseException("Ordren kan kun betales, når du har fået et tilbud");
+        }
+        orderMapper.updateStatus(orderId, Status.PAID);
+    }
+
 }
