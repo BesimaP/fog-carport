@@ -26,6 +26,7 @@ public class OrderController {
         config.routes.post("/order", ctx -> createOrder(ctx));
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrderDetails(ctx));
+        config.routes.post("/my-orders/{id}/pay", ctx -> payOrder(ctx));
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
@@ -228,5 +229,36 @@ public class OrderController {
         ctx.attribute("email2", ctx.formParam("email2"));
         ctx.attribute("phone", ctx.formParam("phone"));
         ctx.attribute("comment", ctx.formParam("comment"));
+    }
+
+    // Pays the offer and sets the order to "Betalt" (POST /my-orders/{id}/pay)
+    public void payOrder(Context ctx) {
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null) {
+            ctx.redirect("/login");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = orderService.getOrderById(orderId);
+            if (order == null) {
+                ctx.attribute("message", "Forespørgslen findes ikke");
+                ctx.render("order-details");
+                return;
+            }
+            // A customer may only pay their own order
+            if (order.getUser().getUserId() != user.getUserId()) {
+                ctx.redirect("/my-orders");
+                return;
+            }
+            orderService.payOrder(orderId);
+            ctx.redirect("/my-orders/" + orderId);
+        } catch (NumberFormatException e) {
+            ctx.redirect("/my-orders");
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
     }
 }

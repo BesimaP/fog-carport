@@ -28,7 +28,7 @@
                     <td th:text="${order.width + ' x ' + order.length + ' cm'}"></td>
                     <td th:text="${order.status.displayName}"></td>
                     <!-- No price yet while the order is an inquiry -->
-                    <td th:if="${order.status.name() == 'INQUIRY'}">Afventer tilbud</td>
+                    <td th:if="${order.status.name() == 'INQUIRY'}">Venter på tilbud</td>
                     <td th:unless="${order.status.name() == 'INQUIRY'}"
                         th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA') + ' kr.'}"></td>
                     <td>
