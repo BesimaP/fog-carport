@@ -5,6 +5,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -79,9 +80,13 @@ public class AdminController {
                 return;
             }
 
+            String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
+                    order.getShedWidth(), order.getShedLength()).toString();
+
             ctx.attribute("order", order);
             ctx.attribute("marginPercent", order.getMarginPercent());
             ctx.attribute("orderItems", orderService.getOrderItems(orderId));
+            ctx.attribute("svgTop", svgTop);
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
