@@ -141,6 +141,7 @@ public class OrderController {
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order, password);
+            ctx.sessionAttribute("currentUser", order.getUser());
             ctx.attribute("order", order);
             ctx.render("order-confirmation");
         } catch (DatabaseException e) {
