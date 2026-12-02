@@ -58,7 +58,7 @@
                     <p th:unless="${order.status.name() == 'INQUIRY'}"
                        th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">19.900 kr.</p>
                     <form th:if="${order.status.name() == 'OFFER_SENT'}" method="post" th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
-                        <button type="submit">Accepter og betal (test)</button>
+                        <button type="submit" class="submit-button">Accepter og betal (test)</button>
                     </form>
                 </div>
 
