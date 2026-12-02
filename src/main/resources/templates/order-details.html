@@ -56,8 +56,10 @@
                     <h2>Pris</h2>
                     <p th:if="${order.status.name() == 'INQUIRY'}">Venter på tilbud</p>
                     <p th:unless="${order.status.name() == 'INQUIRY'}"
-                       th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">19.900 kr.</p>
-                    <form th:if="${order.status.name() == 'OFFER_SENT'}" method="post" th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
+                       th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">19.900
+                        kr.</p>
+                    <form th:if="${order.status.name() == 'OFFER_SENT'}" method="post"
+                          th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
                         <button type="submit" class="submit-button">Accepter og betal (test)</button>
                     </form>
                 </div>
@@ -65,7 +67,27 @@
                 <!-- Parts list -->
                 <div class="card bom">
                     <h2>Stykliste</h2>
-                    <p>🔒 Du kan se styklisten, når ordren er betalt.</p>
+                    <p th:unless="${order.status.name() == 'PAID'}">🔒 Du kan se styklisten, når ordren er betalt.</p>
+                    <table class="requests-table" th:if="${order.status.name() == 'PAID'}">
+                        <thead>
+                        <tr>
+                            <th>Antal</th>
+                            <th>Materiale</th>
+                            <th>Længde</th>
+                            <th>Enhed</th>
+                            <th>Hjælpetekst</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${orderItems}">
+                            <td data-label="Antal" th:text="${item.quantity}">11</td>
+                            <td data-label="Materiale" th:text="${item.material.name}">97x97 mm trykimp. stolpe</td>
+                            <td data-label="Længde" th:text="${item.length} + ' cm'">330 cm</td>
+                            <td data-label="Enhed" th:text="${item.material.unit}">m</td>
+                            <td data-label="Hjælpetekst" th:text="${item.description}">Stolper, graves 90 cm ned</td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
