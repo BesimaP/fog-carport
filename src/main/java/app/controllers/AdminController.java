@@ -30,10 +30,17 @@ public class AdminController {
     // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
     private void showAdminOrders(@NotNull Context ctx) {
 
-        // If the user is not logged in, they are directed to the login page. This is a check
+        // Only logged-in admins may see this page
         User user = ctx.sessionAttribute("currentUser");
-        if (user == null || !user.isAdmin()){
+        if (user == null){
             ctx.redirect("/login");
+            return;
+        }
+
+        if (!user.isAdmin()){
+            ctx.status(403);
+            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
+            ctx.render("error");
             return;
         }
 
@@ -64,8 +71,15 @@ public class AdminController {
 
         // Only logged-in admins may see this page
         User user = ctx.sessionAttribute("currentUser");
-        if (user == null || !user.isAdmin()) {
+        if (user == null) {
             ctx.redirect("/login");
+            return;
+        }
+
+        if (!user.isAdmin()){
+            ctx.status(403);
+            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
+            ctx.render("error");
             return;
         }
 
@@ -96,10 +110,18 @@ public class AdminController {
     private void sendOffer (Context ctx) {
         // Only logged-in admins may send offers
         User user = ctx.sessionAttribute("currentUser");
-        if (user == null ||!user.isAdmin()){
+        if (user == null){
             ctx.redirect("/login");
             return;
         }
+
+        if (!user.isAdmin()){
+            ctx.status(403);
+            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
+            ctx.render("error");
+            return;
+        }
+
         try {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             String salesPriceParam = ctx.formParam("salesPrice");
@@ -137,6 +159,7 @@ public class AdminController {
             ctx.redirect("/admin/orders");
             return;
         }
+
         ctx.attribute("order", order);
         ctx.attribute("marginPercent", order.getMarginPercent());
         ctx.attribute("orderItems", orderService.getOrderItems(orderId));
