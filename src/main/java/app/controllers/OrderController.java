@@ -1,6 +1,7 @@
 package app.controllers;
 
 import app.entities.Order;
+import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
 import app.services.CarportSvg;
@@ -199,6 +200,9 @@ public class OrderController {
 
             ctx.attribute("order", order);
             ctx.attribute("svgTop", svgTop);
+            if (order.getStatus() == Status.PAID) {
+                ctx.attribute("orderItems", orderService.getOrderItems(orderId));
+            }
             ctx.render("order-details");
 
         } catch (NumberFormatException e) {
