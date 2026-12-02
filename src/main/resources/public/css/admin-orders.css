@@ -167,12 +167,19 @@
         "drawing price"
         "bom     bom";
     gap: 16px;
+    align-items: start;
     margin-top: 10px;
 }
 
 .drawing { grid-area: drawing; }
 .price   { grid-area: price; }
 .bom     { grid-area: bom; }
+
+.drawing svg {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+}
 
 .price .row {
     display: flex;
