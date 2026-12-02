@@ -142,10 +142,15 @@ public class AdminController {
             ctx.redirect("/admin/orders");
             return;
         }
+
+        String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
+                order.getShedWidth(), order.getShedLength()).toString();
+
         ctx.attribute("order", order);
         ctx.attribute("marginPercent", order.getMarginPercent());
         ctx.attribute("orderItems", orderService.getOrderItems(orderId));
         ctx.attribute("priceError", message);
+        ctx.attribute("svgTop", svgTop);
         ctx.render("admin-order-details");
     }
 }
