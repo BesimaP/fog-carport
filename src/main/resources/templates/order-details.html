@@ -17,24 +17,21 @@
         <!-- Shown only if the order exists -->
         <div th:if="${order}">
 
+            <!-- Breadcrumb: link back to the customer's orders -->
+            <p class="breadcrumb">
+                <a th:href="@{/my-orders}">Mine ordrer</a> /
+                <span th:text="(${order.status.name() == 'OFFER_SENT'} ? 'Tilbud ' : 'Ordre ') + ${order.orderId}">Tilbud 1042</span>
+            </p>
+
             <!-- Line 1: title and status badge -->
             <div class="details-row">
                 <h1 class="details-title">
-                    Ordre <span th:text="${order.orderId}">1042</span>
+                    <span th:text="${order.status.name() == 'OFFER_SENT'} ? 'Tilbud' : 'Ordre'">Ordre</span>
+                    <span th:text="${order.orderId}">1042</span>
+                    <span class="details-sub" th:text="'· ' + ${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">· 19-11-2026</span>
                 </h1>
                 <span class="status-badge" th:classappend="'status-' + ${order.status}"
                       th:text="${order.status.displayName}">Forespørgsel</span>
-            </div>
-
-            <!-- Line 2: measurements and back link -->
-            <div class="details-row">
-                <p class="details-info">
-                    <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
-
-                    <span th:if="${order.shedWidth != null}"
-                          th:text="', redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">, redskabsrum 300 × 210 cm</span>
-                </p>
-                <a class="back-link" th:href="@{/my-orders}">← Tilbage til mine ordrer</a>
             </div>
 
             <!-- Line 3: the customer's own comment, only shown if they wrote one -->
@@ -54,20 +51,36 @@
                 <!-- Price -->
                 <div class="card price">
                     <h2>Pris</h2>
-                    <p th:if="${order.status.name() == 'INQUIRY'}">Venter på tilbud</p>
-                    <p th:unless="${order.status.name() == 'INQUIRY'}"
-                       th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">19.900
-                        kr.</p>
+                    <!-- One row per line: name to the left, value to the right -->
+                    <div class="row">
+                        <span>Mål</span>
+                        <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
+                    </div>
+
+                    <!-- Only shown if the customer chose a tool shed -->
+                    <div class="row" th:if="${order.shedWidth != null}">
+                        <span>Redskabsrum</span>
+                        <span th:text="${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">300 × 210 cm</span>
+                    </div>
+
+                    <!-- The price, or "Venter på tilbud" if the seller has not sent the offer yet -->
+                    <div class="row">
+                        <strong>Pris inkl. moms</strong>
+                        <strong th:if="${order.status.name() == 'INQUIRY'}">Venter på tilbud</strong>
+                        <strong th:unless="${order.status.name() == 'INQUIRY'}"
+                                th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">22.320 kr.</strong>
+                    </div>
                     <form th:if="${order.status.name() == 'OFFER_SENT'}" method="post"
                           th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
                         <button type="submit" class="submit-button">Accepter og betal (test)</button>
                     </form>
+                    <p class="paid-box" th:if="${order.status.name() == 'PAID'}">✓ Betalt. Tak for din ordre.</p>
                 </div>
 
                 <!-- Parts list -->
                 <div class="card bom">
                     <h2>Stykliste</h2>
-                    <p th:unless="${order.status.name() == 'PAID'}">🔒 Du kan se styklisten, når ordren er betalt.</p>
+                    <p th:unless="${order.status.name() == 'PAID'}">🔒 Styklisten og byggevejledningen kan du se, når du har betalt.</p>
                     <table class="requests-table" th:if="${order.status.name() == 'PAID'}">
                         <thead>
                         <tr>
@@ -83,7 +96,7 @@
                             <td data-label="Antal" th:text="${item.quantity}">11</td>
                             <td data-label="Materiale" th:text="${item.material.name}">97x97 mm trykimp. stolpe</td>
                             <td data-label="Længde" th:text="${item.length} + ' cm'">330 cm</td>
-                            <td data-label="Enhed" th:text="${item.material.unit}">m</td>
+                            <td data-label="Enhed" th:text="${item.material.unit} == 'm' ? 'stk' : ${item.material.unit}">stk</td>
                             <td data-label="Hjælpetekst" th:text="${item.description}">Stolper, graves 90 cm ned</td>
                         </tr>
                         </tbody>

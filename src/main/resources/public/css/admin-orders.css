@@ -186,7 +186,7 @@
     background: #fff;
     border: 1px solid #e3e8ee;
     border-radius: 10px;
-    padding: 2px 20px 20px 20px;
+    padding: 10px 20px 20px 20px;
 }
 
 .price input {
@@ -213,6 +213,17 @@
     background: #fff;
     border: 1px solid #d5dbe2;
     color: #1d2733;
+}
+
+/* Green box shown when the order is paid (US-11) */
+.paid-box {
+    margin-top: 24px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #e3f4ea;
+    color: #1e6b3a;
+    font-weight: 700;
+    text-align: center;
 }
 
 @media (max-width: 600px) {
@@ -274,4 +285,17 @@
         grid-template-columns: 1fr;
         grid-template-areas: "drawing" "price" "bom";
     }
+}
+
+/* "Mine ordrer / Tilbud 1042" above the title (US-11) */
+.breadcrumb {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: #6b7785;
+}
+
+.breadcrumb a {
+    color: #1d2733;
+    font-weight: 600;
+    text-decoration: none;
 }
