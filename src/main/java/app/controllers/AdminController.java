@@ -80,13 +80,10 @@ public class AdminController {
                 return;
             }
 
-            String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
-                    order.getShedWidth(), order.getShedLength()).toString();
-
             ctx.attribute("order", order);
             ctx.attribute("marginPercent", order.getMarginPercent());
             ctx.attribute("orderItems", orderService.getOrderItems(orderId));
-            ctx.attribute("svgTop", svgTop);
+            ctx.attribute("svgTop", createDrawing(order));
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
@@ -143,14 +140,17 @@ public class AdminController {
             return;
         }
 
-        String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
-                order.getShedWidth(), order.getShedLength()).toString();
-
         ctx.attribute("order", order);
         ctx.attribute("marginPercent", order.getMarginPercent());
         ctx.attribute("orderItems", orderService.getOrderItems(orderId));
         ctx.attribute("priceError", message);
-        ctx.attribute("svgTop", svgTop);
+        ctx.attribute("svgTop", createDrawing(order));
         ctx.render("admin-order-details");
+    }
+
+    // Creates the top-view drawing of the carport for the order
+    private String createDrawing(Order order) {
+        return new CarportSvg(order.getWidth(), order.getLength(),
+                order.getShedWidth(), order.getShedLength()).toString();
     }
 }
