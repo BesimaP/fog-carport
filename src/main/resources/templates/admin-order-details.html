@@ -99,7 +99,7 @@
                                 <td data-label="Antal" th:text="${item.quantity}">11</td>
                                 <td data-label="Materiale" th:text="${item.material.name}">97x97 mm trykimp. stolpe</td>
                                 <td data-label="Længde" th:text="${item.length} + ' cm'">330 cm</td>
-                                <td data-label="Enhed" th:text="${item.material.unit}">m</td>
+                                <td data-label="Enhed" th:text="${item.material.unit} == 'm' ? 'stk' : ${item.material.unit}">stk</td>
                                 <td data-label="Hjælpetekst" th:text="${item.description}">Stolper, graves 90 cm ned</td>
                             </tr>
                         </tbody>
