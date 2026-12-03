@@ -75,11 +75,11 @@
             </div>
 
             <!-- Shed: the fields are only used if the checkbox is checked -->
-            <label class="checkbox-label">
-                <input type="checkbox" name="hasShed" value="true" th:checked="${hasShed}">
+            <input type="checkbox" id="hasShed" name="hasShed" value="true" th:checked="${hasShed}">
+            <label class="checkbox-label" for="hasShed">
                 Tilføj redskabsrum <span class="hint">(kræver højde min. 240 cm)</span>
             </label>
-            <div class="form-row">
+            <div class="form-row shed-fields">
                 <div class="field">
                     <label for="shedWidth">Bredde</label>
                     <select id="shedWidth" name="shedWidth"
