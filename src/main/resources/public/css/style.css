@@ -308,3 +308,12 @@ footer a {
         grid-template-columns: 1fr;
     }
 }
+
+/* ===== Success message ===== */
+.success {
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #2e7d32;
+    border-radius: 4px;
+    padding: 12px;
+}
