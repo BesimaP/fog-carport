@@ -31,20 +31,23 @@ public class OrderService {
     // Saves the user, the order and the parts list in one transaction (all or nothing)
     public Order placeOrder(Order order, String password) throws DatabaseException {
         List<Material> materials = materialMapper.getAllMaterials();
-
         try (Connection connection = connectionPool.getConnection()) {
             try {
                 connection.setAutoCommit(false);
-                User existing = userMapper.getUserByEmail(order.getUser().getEmail(), connection);
-                if (existing == null) {
-                    String hash = BCrypt.hashpw(password, BCrypt.gensalt());
-                    order.getUser().setPasswordHash(hash);
-                    userMapper.createUser(order.getUser(), connection);
-                } else {
-                    if (BCrypt.checkpw(password, existing.getPasswordHash())) {
-                        order.setUser(existing);
+
+                // Only new customers are created. A logged-in user already has an id
+                if (order.getUser().getUserId() == 0) {
+                    User existing = userMapper.getUserByEmail(order.getUser().getEmail(), connection);
+                    if (existing == null) {
+                        String hash = BCrypt.hashpw(password, BCrypt.gensalt());
+                        order.getUser().setPasswordHash(hash);
+                        userMapper.createUser(order.getUser(), connection);
                     } else {
-                        throw new DatabaseException("Forkert e-mail eller adgangskode");
+                        if (BCrypt.checkpw(password, existing.getPasswordHash())) {
+                            order.setUser(existing);
+                        } else {
+                            throw new DatabaseException("Forkert e-mail eller adgangskode");
+                        }
                     }
                 }
 
@@ -84,7 +87,6 @@ public class OrderService {
         return order;
 
     }
-
 
     // Calculates the parts list and saves it with the cost price.
     // Uses the connection from placeOrder, so it is part of the same transaction
