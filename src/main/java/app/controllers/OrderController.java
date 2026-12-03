@@ -166,8 +166,8 @@ public class OrderController {
         try {
             orderService.placeOrder(order, password);
             ctx.sessionAttribute("currentUser", order.getUser());
-            ctx.attribute("order", order);
-            ctx.render("order-confirmation");
+            ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
+            ctx.redirect("/my-orders");
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
             ctx.attribute("errorMessage", e.getMessage());
@@ -192,6 +192,7 @@ public class OrderController {
         try {
             List<Order> orders = orderService.getOrdersByUser(user);
             ctx.attribute("orders", orders);
+            ctx.attribute("successMessage", ctx.consumeSessionAttribute("successMessage"));
             ctx.render("order");
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
