@@ -84,6 +84,7 @@
                     <label for="shedWidth">Bredde</label>
                     <select id="shedWidth" name="shedWidth"
                             th:classappend="${errorField == 'shed'} ? 'field-error'">
+                        <option value="">Vælg bredde</option>
                         <option th:each="shedWidth : ${shedWidths}"
                                 th:value="${shedWidth}"
                                 th:selected="${shedWidth == selectedShedWidth}"
@@ -94,6 +95,7 @@
                     <label for="shedLength">Dybde</label>
                     <select id="shedLength" name="shedLength"
                             th:classappend="${errorField == 'shed'} ? 'field-error'">
+                        <option value="">Vælg dybde</option>
                         <option th:each="shedLength : ${shedLengths}"
                                 th:value="${shedLength}"
                                 th:selected="${shedLength == selectedShedLength}"
