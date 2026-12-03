@@ -105,6 +105,7 @@
             </div>
 
             <!-- Customer details -->
+            <th:block th:if="${session.currentUser} == null">
             <h2 class="section-title">Dine oplysninger</h2>
             <p class="hint">Har du allerede en bruger? Brug samme e-mail og adgangskode.</p>
 
@@ -139,6 +140,15 @@
                            th:classappend="${errorField == 'password'} ? 'field-error'" required>
                 </div>
             </div>
+            </th:block>
+
+            <!-- Logged in: we already know who the customer is -->
+            <p class="hint" th:if="${session.currentUser != null}">
+                Du bestiller som <strong th:text="${session.currentUser.name}"></strong>
+                <span th:text="${session.currentUser.email}">mail</span>
+            </p>
+
+
             <div class="field">
                 <label for="comment">Bemærkning</label>
                 <textarea id="comment" name="comment" rows="3" th:text="${comment}"></textarea>

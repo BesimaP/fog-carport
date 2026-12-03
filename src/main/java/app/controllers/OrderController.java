@@ -116,22 +116,30 @@ public class OrderController {
             shedLength = Integer.parseInt(ctx.formParam("shedLength"));
         }
 
-        // Read the customer details (text, so no parsing needed)
-        String name = ctx.formParam("name");
-        String address = ctx.formParam("address");
-        String email = ctx.formParam("email");
-        String email2 = ctx.formParam("email2");
-        String phone = ctx.formParam("phone");
-        String password = ctx.formParam("password");
         String comment = ctx.formParam("comment");
+        String password = null;
+        User user = ctx.sessionAttribute("currentUser");
 
-        // The two e-mails must be the same, otherwise show the form again with a message
-        if (!email.equals(email2)) {
-            ctx.attribute("errorMessage", "E-mailadresserne er ikke ens");
-            ctx.attribute("errorField", "email");
-            keepFormValues(ctx);
-            showOrderForm(ctx);
-            return;
+        // Not logged in: read the customer details from the form
+
+        if (user == null) {
+            String name = ctx.formParam("name");
+            String address = ctx.formParam("address");
+            String email = ctx.formParam("email");
+            String email2 = ctx.formParam("email2");
+            String phone = ctx.formParam("phone");
+            password = ctx.formParam("password");
+
+
+            // The two e-mails must be the same, otherwise show the form again with a message
+            if (!email.equals(email2)) {
+                ctx.attribute("errorMessage", "E-mailadresserne er ikke ens");
+                ctx.attribute("errorField", "email");
+                keepFormValues(ctx);
+                showOrderForm(ctx);
+                return;
+            }
+            user = new User(name, email, phone, address, null);
         }
 
         // Shed rules: only checked if the customer chose a shed
@@ -153,14 +161,13 @@ public class OrderController {
             }
         }
 
-        User user = new User(name, email, phone, address, null);
         Order order = new Order(user, width, length, height, shedWidth, shedLength, comment);
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order, password);
             ctx.sessionAttribute("currentUser", order.getUser());
-            ctx.attribute("order", order);
-            ctx.render("order-confirmation");
+            ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
+            ctx.redirect("/my-orders");
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
             ctx.attribute("errorMessage", e.getMessage());
@@ -185,6 +192,7 @@ public class OrderController {
         try {
             List<Order> orders = orderService.getOrdersByUser(user);
             ctx.attribute("orders", orders);
+            ctx.attribute("successMessage", ctx.consumeSessionAttribute("successMessage"));
             ctx.render("order");
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
