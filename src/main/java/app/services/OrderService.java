@@ -52,7 +52,7 @@ public class OrderService {
                 createPartsList(order, materials, connection);
                 connection.commit();
                 return order;
-            } catch (DatabaseException e) {
+            } catch (DatabaseException | RuntimeException e) {
                 connection.rollback();
                 throw e;
             }
@@ -79,12 +79,9 @@ public class OrderService {
         Order order = orderMapper.getOrderById(orderId);
         if (order != null && order.getSalesPrice() == 0) {
             order.setSalesPrice(order.getSuggestedSalesPrice());
-
         }
         return order;
-
     }
-
 
     // Calculates the parts list and saves it with the cost price.
     // Uses the connection from placeOrder, so it is part of the same transaction
@@ -100,18 +97,11 @@ public class OrderService {
         CarportCalculator calculator = new CarportCalculator(
                 order.getWidth(), order.getLength(), order.getHeight(), shedWidth, shedLength);
 
-        // Find the materials the calculator needs
-        Material post = findMaterial(materials, "1001");
-        Material wood = findMaterial(materials, "1002");
-
         // Make the lines of the parts list from the calculator's numbers
         List<OrderItem> items = new ArrayList<>();
-        items.add(new OrderItem(post, calculator.getPostLength(), calculator.getTotalPosts(),
-                "Stolper, graves 90 cm ned i jorden"));
-        items.add(new OrderItem(wood, calculator.getBeamLength(), calculator.getBeamCount(),
-                "Remme i siderne, sadles ned i stolperne"));
-        items.add(new OrderItem(wood, calculator.getRafterLength(), calculator.getRafterCount(),
-                "Spær, monteres på remmen ca. 55 cm fra hinanden"));
+        addFrame(items, calculator, materials);
+        addStern(items, calculator, materials);
+        addRoof(items, calculator, materials);
 
         double costPrice = calcCostPrice(items);
         orderItemMapper.createOrderItems(order.getOrderId(), items, connection);
@@ -147,7 +137,6 @@ public class OrderService {
         return orderItemMapper.getOrderItemsByOrderId(orderId);
     }
 
-
     // Returns all orders for the logged in customer
     public List<Order> getOrdersByUser(User user) throws DatabaseException {
         return orderMapper.getOrdersByUser(user);
@@ -169,6 +158,58 @@ public class OrderService {
             throw new DatabaseException("Ordren kan kun betales, når du har fået et tilbud");
         }
         orderMapper.updateStatus(orderId, Status.PAID);
+    }
+
+    // Posts, beams and rafters
+    private void addFrame(List<OrderItem> items, CarportCalculator calculator, List<Material> materials)
+            throws DatabaseException {
+        Material post = findMaterial(materials, "1001");
+        Material wood = findMaterial(materials, "1002");
+
+        items.add(new OrderItem(post, calculator.getPostLength(), calculator.getTotalPosts(),
+                "Stolper, graves 90 cm ned i jorden"));
+        items.add(new OrderItem(wood, calculator.getBeamLength(), calculator.getBeamCount(),
+                "Remme i siderne, sadles ned i stolperne"));
+        items.add(new OrderItem(wood, calculator.getRafterLength(), calculator.getRafterCount(),
+                "Spær, monteres på remmen ca. 55 cm fra hinanden"));
+    }
+
+    // Under stern, over stern and water board
+    private void addStern(List<OrderItem> items, CarportCalculator calculator, List<Material> materials)
+            throws DatabaseException {
+        Material underStern = findMaterial(materials, "1003");
+        Material overStern = findMaterial(materials, "1004");
+        Material waterBoard = findMaterial(materials, "1005");
+
+        int frontLength = calculator.getFrontSternLength();
+        int sideLength = calculator.getSideSternLength();
+
+        items.add(new OrderItem(underStern, frontLength, calculator.getUnderSternFrontBackCount(),
+                "Understernbrædder til for- og bagende"));
+        items.add(new OrderItem(underStern, sideLength, calculator.getUnderSternSideCount(),
+                "Understernbrædder til siderne"));
+        items.add(new OrderItem(overStern, frontLength, calculator.getOverSternFrontCount(),
+                "Oversternbrædder til forenden"));
+        items.add(new OrderItem(overStern, sideLength, calculator.getOverSternSideCount(),
+                "Oversternbrædder til siderne"));
+        items.add(new OrderItem(waterBoard, frontLength, calculator.getOverSternFrontCount(),
+                "Vandbrædt på stern i forenden"));
+        items.add(new OrderItem(waterBoard, sideLength, calculator.getOverSternSideCount(),
+                "Vandbrædt på stern i siderne"));
+    }
+
+    // Roof plates: one long plate per row, and a short one if the carport is longer than 600 cm
+    private void addRoof(List<OrderItem> items, CarportCalculator calculator, List<Material> materials)
+            throws DatabaseException {
+        Material longPlate = findMaterial(materials, "1006");
+        Material shortPlate = findMaterial(materials, "1007");
+
+        items.add(new OrderItem(longPlate, CarportCalculator.LONG_PLATE, calculator.getLongPlateCount(),
+                "Tagplader monteres på spær"));
+        if (calculator.getShortPlateCount() > 0) {
+            items.add(new OrderItem(shortPlate, CarportCalculator.SHORT_PLATE, calculator.getShortPlateCount(),
+                    "Tagplader monteres på spær"));
+        }
     }
 
 }

@@ -6,6 +6,11 @@ public class CarportCalculator {
     public static final int BACK_OVERHANG  = 30;
     public static final int BURIED_DEPTH   = 90;
     public static final int RAFTER_DISTANCE = 55;
+    public static final int SHORT_BOARD = 360;
+    public static final int LONG_BOARD  = 540;
+    public static final int SHORT_PLATE = 360;
+    public static final int LONG_PLATE  = 600;
+    public static final int PLATE_WIDTH = 100;   // one row of roof plates covers about 100 cm
 
     private final int width;
     private final int length;
@@ -37,6 +42,7 @@ public class CarportCalculator {
         return shedWidth > 0 && shedLength > 0;
     }
 
+    // ---------- Posts ----------
     // Maximum distance between posts
     public int getMaxPostDistance() {
         if (width <= 200) return 320;
@@ -69,6 +75,7 @@ public class CarportCalculator {
         return numberOfPosts;
     }
 
+    // ---------- Beams and rafters ----------
     // Beam count
     public int getBeamCount() {
         return 2;
@@ -88,4 +95,57 @@ public class CarportCalculator {
     public int getRafterLength() {
         return width;
     }
+
+    // ---------- Stern and water board ----------
+    // Each edge gets 2 boards, so one board must cover half the edge: 540 if half is over 360, else 360
+    private int getBoardLengthForEdge(int edge) {
+        return edge / 2 > SHORT_BOARD ? LONG_BOARD : SHORT_BOARD;
+    }
+
+    // Board length for the front and back (as long as the width). 600 -> 360
+    public int getFrontSternLength() {
+        return getBoardLengthForEdge(width);
+    }
+
+    // Board length for the sides (as long as the carport). 780 -> 540
+    public int getSideSternLength() {
+        return getBoardLengthForEdge(length);
+    }
+
+    // Under stern, front and back: 2 boards + 2 boards
+    public int getUnderSternFrontBackCount() {
+        return 4;
+    }
+
+    // Under stern, sides: 2 boards on each side
+    public int getUnderSternSideCount() {
+        return 4;
+    }
+
+    // Over stern, front: 2 boards (the back has none, like CP01)
+    public int getOverSternFrontCount() {
+        return 2;
+    }
+
+    // Over stern, sides: 2 boards on each side
+    public int getOverSternSideCount() {
+        return 4;
+    }
+
+    // ---------- Roof plates ----------
+    // Rows of roof plates across the width, rounded up so the whole roof is covered. 600 -> 6
+    public int getRoofRows() {
+        return (int) Math.ceil((double) width / PLATE_WIDTH);
+    }
+
+    // Every row gets one long plate (600 cm)
+    public int getLongPlateCount() {
+        return getRoofRows();
+    }
+
+    // If the carport is longer than 600 cm, every row also gets a short plate (360 cm). 780 -> 6
+    public int getShortPlateCount() {
+        return length > LONG_PLATE ? getRoofRows() : 0;
+    }
+
 }
