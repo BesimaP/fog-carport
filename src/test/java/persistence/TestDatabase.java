@@ -1,0 +1,139 @@
+package persistence;
+
+import app.controllers.AdminController;
+import app.controllers.OrderController;
+import app.controllers.UserController;
+import app.persistence.*;
+import app.services.AdminService;
+import app.services.OrderService;
+import app.services.UserService;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import static org.junit.jupiter.api.Assertions.fail;
+
+public class TestDatabase {
+
+    private static final String USER = "postgres";
+    private static final String PASSWORD = "postgres";
+    private static final String URL = "jdbc:postgresql://localhost:5432/%s?currentSchema=test";
+    private static final String DB = "carport";
+
+    protected static ConnectionPool connectionPool;
+    protected static MaterialMapper materialMapper;
+    protected static OrderItemMapper orderItemMapper;
+    protected static OrderMapper orderMapper;
+    protected static UserMapper userMapper;
+    protected static AdminController adminController;
+    protected static OrderController orderController;
+    protected static UserController userController;
+    protected static OrderService orderService;
+    protected static UserService userService;
+
+
+    @BeforeAll
+    static void setUpClass() {
+        connectionPool = ConnectionPool.getInstance(USER, PASSWORD, URL, DB);
+        materialMapper = new MaterialMapper(connectionPool);
+        orderItemMapper = new OrderItemMapper(connectionPool);
+        orderMapper = new OrderMapper(connectionPool);
+        userMapper = new UserMapper(connectionPool);
+        orderService = new OrderService(connectionPool,  userMapper,  orderMapper,
+                 materialMapper,  orderItemMapper);
+        userService = new UserService( connectionPool,  userMapper);
+        adminController = new AdminController(orderService);
+        orderController = new OrderController(orderService);
+        userController = new UserController(userService);
+    }
+    @BeforeEach
+    void setUp() {
+        try (Connection connection = connectionPool.getConnection();
+             Statement stmt = connection.createStatement()) {
+
+            stmt.execute("CREATE SCHEMA IF NOT EXISTS test");
+            stmt.execute("DROP TABLE IF EXISTS test.order_item, test.orders, test.material, test.status, test.users CASCADE");
+
+            stmt.execute("""
+                    CREATE TABLE users (
+                        user_id       serial        PRIMARY KEY,
+                        name          varchar(100)  NOT NULL,
+                        email         varchar(100)  NOT NULL UNIQUE,
+                        phone_number  varchar(20)   NOT NULL,
+                        address       varchar(200)  NOT NULL,
+                        password_hash varchar(100)  NOT NULL,
+                        is_admin      boolean       NOT NULL DEFAULT false
+                    )
+                    """);
+            stmt.execute("""
+                    CREATE TABLE status (
+                        status_id serial       PRIMARY KEY,
+                        name      varchar(30)  NOT NULL UNIQUE
+                    )
+                    """);
+            stmt.execute("""
+                    CREATE TABLE material (
+                        material_id serial         PRIMARY KEY,
+                        item_number varchar(20)    NOT NULL UNIQUE,
+                        name        varchar(100)   NOT NULL,
+                        unit        varchar(10)    NOT NULL,
+                        price       numeric(10,2)  NOT NULL
+                    )
+                    """);
+            stmt.execute("""
+                    CREATE TABLE orders (
+                        order_id    serial         PRIMARY KEY,
+                        user_id     int            NOT NULL REFERENCES users (user_id),
+                        width       int            NOT NULL,
+                        length      int            NOT NULL,
+                        height      int            NOT NULL,
+                        shed_width  int,
+                        shed_length int,
+                        comment     text,
+                        status_id   int            NOT NULL REFERENCES status (status_id),
+                        cost_price  numeric(10,2),
+                        sales_price numeric(10,2),
+                        created_at  timestamp      NOT NULL DEFAULT now()
+                    )
+                    """);
+            stmt.execute("""
+                    CREATE TABLE order_item (
+                        item_id     serial        PRIMARY KEY,
+                        order_id    int           NOT NULL REFERENCES orders (order_id) ON DELETE CASCADE,
+                        material_id int           NOT NULL REFERENCES material (material_id),
+                        length      int,
+                        quantity    int           NOT NULL,
+                        description varchar(200)
+                    )
+                    """);
+
+            stmt.execute("TRUNCATE test.users, test.status, test.material, test.orders, test.order_item RESTART IDENTITY");
+
+            stmt.execute("""
+                    INSERT INTO status (name) VALUES
+                        ('Forespørgsel'),
+                        ('Tilbud sendt'),
+                        ('Betalt')
+                    """);
+
+            stmt.execute("""
+                     INSERT INTO material (item_number, name, unit, price)
+                        VALUES ('1001', '97x97 mm trykimp. stolpe', 'm', 45.00),
+                        ('1002', '45x195 mm spærtræ ubh.',   'm', 40.00)
+                    """);
+
+
+
+        } catch (SQLException e) {
+            fail("Database setup failed: " + e.getMessage());
+        }
+    }
+
+
+
+
+
+}
