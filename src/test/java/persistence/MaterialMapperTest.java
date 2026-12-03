@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class MaterialMapperTest extends TestDatabase {
 
     @Test
-    void getToppingByIdReturnsNameAndPrice() throws DatabaseException {
+    void getAllMaterialsReturnsAllMaterials() throws DatabaseException {
 
         List<Material> getAllMaterials = materialMapper.getAllMaterials();
         assertEquals(7, getAllMaterials.size());
