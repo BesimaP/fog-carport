@@ -87,6 +87,22 @@ public class OrderController {
             return;
         }
 
+        if (ctx.formParam("hasShed") != null && ctx.formParam("shedWidth").isEmpty()) {
+            ctx.attribute("errorMessage", "Vælg en bredde på redskabsrummet");
+            ctx.attribute("errorField", "shed");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+            return;
+        }
+
+        if (ctx.formParam("hasShed") != null && ctx.formParam("shedLength").isEmpty()) {
+            ctx.attribute("errorMessage", "Vælg en dybde på redskabsrummet");
+            ctx.attribute("errorField", "shed");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+            return;
+        }
+
         // Read the measurements from the form (formParam gives a String, so we parse to int)
         int width = Integer.parseInt(ctx.formParam("width"));
         int length = Integer.parseInt(ctx.formParam("length"));
@@ -226,8 +242,12 @@ public class OrderController {
             ctx.attribute("selectedHeight", Integer.parseInt(ctx.formParam("height")));
         }
         ctx.attribute("hasShed", ctx.formParam("hasShed") != null);
-        ctx.attribute("selectedShedWidth", Integer.parseInt(ctx.formParam("shedWidth")));
-        ctx.attribute("selectedShedLength", Integer.parseInt(ctx.formParam("shedLength")));
+        if(!ctx.formParam("shedWidth").isEmpty()) {
+            ctx.attribute("selectedShedWidth", Integer.parseInt(ctx.formParam("shedWidth")));
+        }
+        if(!ctx.formParam("shedLength").isEmpty()){
+            ctx.attribute("selectedShedLength", Integer.parseInt(ctx.formParam("shedLength")));
+        }
         ctx.attribute("name", ctx.formParam("name"));
         ctx.attribute("address", ctx.formParam("address"));
         ctx.attribute("email", ctx.formParam("email"));
