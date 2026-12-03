@@ -14,4 +14,7 @@ INSERT INTO material (item_number, name, unit, price) VALUES
                                                           ('1006', 'Plastmo Ecolite blåtonet 600 cm', 'stk', 350.00),
                                                           ('1007', 'Plastmo Ecolite blåtonet 360 cm', 'stk', 210.00);
 
-
+-- admin@fog.dk / test1234
+INSERT INTO users (name, email, phone_number, address, password_hash, is_admin) VALUES
+    ('Fog Admin', 'admin@fog.dk', '47179944', 'Lyshøjvej 14, 3650 Ølstykke',
+     '$2a$10$39ruK5CW6Z.F.6tokjNCsuv1SfRNZLu4Cjqiw368c9oGE0Gfa3D6a', true);

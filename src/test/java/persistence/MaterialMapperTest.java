@@ -15,7 +15,7 @@ public class MaterialMapperTest extends TestDatabase {
     void getToppingByIdReturnsNameAndPrice() throws DatabaseException {
 
         List<Material> getAllMaterials = materialMapper.getAllMaterials();
-        assertEquals(5, getAllMaterials.size());
+        assertEquals(7, getAllMaterials.size());
 
     }
 

@@ -4,7 +4,6 @@ import app.controllers.AdminController;
 import app.controllers.OrderController;
 import app.controllers.UserController;
 import app.persistence.*;
-import app.services.AdminService;
 import app.services.OrderService;
 import app.services.UserService;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,6 +21,8 @@ public class TestDatabase {
     private static final String PASSWORD = "postgres";
     private static final String URL = "jdbc:postgresql://localhost:5432/%s?currentSchema=test";
     private static final String DB = "carport";
+
+    protected static final String TEST_PASSWORD = "test1234";
 
     protected static ConnectionPool connectionPool;
     protected static MaterialMapper materialMapper;
@@ -120,20 +121,31 @@ public class TestDatabase {
                     """);
 
             stmt.execute("""
-                     INSERT INTO material (item_number, name, unit, price)
-                        VALUES ('1001', '97x97 mm trykimp. stolpe', 'm', 45.00),
-                        ('1002', '45x195 mm spærtræ ubh.',   'm', 40.00)
+                    INSERT INTO material (item_number, name, unit, price) VALUES
+                        ('1001', '97x97 mm trykimp. stolpe',        'm',   45.00),
+                        ('1002', '45x195 mm spærtræ ubh.',          'm',   40.00),
+                        ('1003', '25x200 mm trykimp. brædt',        'm',   35.00),
+                        ('1004', '25x125 mm trykimp. brædt',        'm',   25.00),
+                        ('1005', '19x100 mm trykimp. brædt',        'm',   15.00),
+                        ('1006', 'Plastmo Ecolite blåtonet 600 cm', 'stk', 350.00),
+                        ('1007', 'Plastmo Ecolite blåtonet 360 cm', 'stk', 210.00)
                     """);
 
+            stmt.execute("""
+                    INSERT INTO users (name, email, phone_number, address, password_hash, is_admin) VALUES
+                        ('Test Kunde',  'kunde@test.dk',   '12345678', 'Testvej 1, 2800 Lyngby',      '$2a$10$39ruK5CW6Z.F.6tokjNCsuv1SfRNZLu4Cjqiw368c9oGE0Gfa3D6a', false),
+                        ('Test Sælger', 'saelger@test.dk', '87654321', 'Lyshøjvej 14, 3650 Ølstykke', '$2a$10$39ruK5CW6Z.F.6tokjNCsuv1SfRNZLu4Cjqiw368c9oGE0Gfa3D6a', true)
+                    """);
 
+            stmt.execute("""
+                    INSERT INTO orders (user_id, width, length, height, shed_width, shed_length, comment, status_id, cost_price, sales_price) VALUES
+                        (1, 600, 780, 230, NULL, NULL, 'Skal stå op ad huset', 1, 11148.00, NULL),
+                        (1, 360, 540, 220, 300,  210,  NULL,                   2,  6543.50, 9815.25),
+                        (1, 300, 480, 220, NULL, NULL, NULL,                   3,  5343.00, 7995.00)
+                    """);
 
         } catch (SQLException e) {
             fail("Database setup failed: " + e.getMessage());
         }
     }
-
-
-
-
-
 }
