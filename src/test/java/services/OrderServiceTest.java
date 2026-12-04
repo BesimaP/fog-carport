@@ -2,6 +2,7 @@
 
     import app.entities.Order;
     import app.entities.User;
+    import app.exceptions.DatabaseException;
     import org.junit.jupiter.api.Test;
     import org.mindrot.jbcrypt.BCrypt;
     import persistence.TestDatabase;
@@ -33,6 +34,18 @@
                 orderService.placeOrder(order, null);
                 assertEquals(4, order.getOrderId());
                 assertEquals(1, order.getUser().getUserId());
+            }
+        }
+
+        @Test
+        void placeOrder_knownEmailWrongPassword_throws() throws Exception {
+            User user = new User("Test", "kunde@test.dk", "12345678", "Testvej 1", null);
+            Order order = new Order(user, 600, 780, 210, null, null, null);
+            try {
+                orderService.placeOrder(order, "forkert");
+                fail("Der skulle være kastet en DatabaseException");
+            } catch (DatabaseException e) {
+                assertEquals("Forkert e-mail eller adgangskode", e.getMessage());
             }
         }
     }
