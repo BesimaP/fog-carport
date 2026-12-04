@@ -117,18 +117,21 @@ public class CarportCalculatorTest {
         assertEquals(540, calculator.getSideSternLength());
     }
 
+    // Uses length (not width), since the order form only allows width up to 600,
+    // while length can go up to 780 - so these are the only realistic values that
+    // can actually reach the edge/2 > 360 boundary a customer could submit.
     @Test
     void boardLengthBoundaryStillShort(){
-        // width = 720 -> edge/2 = 360, not > 360, so SHORT_BOARD
-        CarportCalculator c = new CarportCalculator(720, 780, 230);
-        assertEquals(360, c.getFrontSternLength());
+        // length = 720 -> edge/2 = 360, not > 360, so SHORT_BOARD
+        CarportCalculator c = new CarportCalculator(600, 720, 230);
+        assertEquals(360, c.getSideSternLength());
     }
 
     @Test
     void boardLengthBoundaryBecomesLong(){
-        // width = 722 -> edge/2 = 361, > 360, so LONG_BOARD
-        CarportCalculator c = new CarportCalculator(722, 780, 230);
-        assertEquals(540, c.getFrontSternLength());
+        // length = 722 -> edge/2 = 361, > 360, so LONG_BOARD
+        CarportCalculator c = new CarportCalculator(600, 722, 230);
+        assertEquals(540, c.getSideSternLength());
     }
 
     // ---------- Roof plates ----------
