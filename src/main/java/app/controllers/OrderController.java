@@ -28,6 +28,7 @@ public class OrderController {
         config.routes.get("/my-orders", ctx -> showMyOrders(ctx));
         config.routes.get("/my-orders/{id}", ctx -> showOrderDetails(ctx));
         config.routes.post("/my-orders/{id}/pay", ctx -> payOrder(ctx));
+        config.routes.get("/drawing", ctx -> showDrawing(ctx));
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
@@ -292,6 +293,27 @@ public class OrderController {
         } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
+        }
+    }
+
+    // Returns only the SVG drawing (GET /drawing). Used by index.js to update the drawing
+    // while the customer chooses the measurements
+    public void showDrawing(Context ctx) {
+        try {
+            int width = Integer.parseInt(ctx.queryParam("width"));
+            int length = Integer.parseInt(ctx.queryParam("length"));
+            Integer shedWidth = null;
+            Integer shedLength = null;
+            if (ctx.queryParam("shedWidth") != null && ctx.queryParam("shedLength") != null) {
+                shedWidth = Integer.parseInt(ctx.queryParam("shedWidth"));
+                shedLength = Integer.parseInt(ctx.queryParam("shedLength"));
+            }
+
+            String svg = new CarportSvg(width, length, shedWidth, shedLength).toString();
+            ctx.result(svg);
+
+        } catch (NumberFormatException e) {
+            ctx.status(400);
         }
     }
 }
