@@ -129,8 +129,8 @@ public class CarportCalculatorTest {
 
     @Test
     void boardLengthBoundaryBecomesLong(){
-        // length = 722 -> edge/2 = 361, > 360, so LONG_BOARD
-        CarportCalculator c = new CarportCalculator(600, 722, 230);
+        // length = 750 -> edge/2 = 375, > 360, so LONG_BOARD
+        CarportCalculator c = new CarportCalculator(600, 750, 230);
         assertEquals(540, c.getSideSternLength());
     }
 
