@@ -16,7 +16,7 @@
 <main>
     <!-- Order form: build your own carport -->
     <div class="order-layout">
-        <form class="card" action="/order" method="post">
+        <form id="carportForm" class="card" action="/order" method="post">
             <h2>Carport</h2>
 
             <!-- Error message (only shown if the controller sets errorMessage) -->
@@ -161,8 +161,8 @@
         <section class="card">
             <h2>Forhåndsvisning</h2>
 
-            <!-- The SVG drawing will go here later (US-7) -->
-            <div class="drawing-placeholder">Tegningen kommer her</div>
+            <!-- Drawing -->
+            <div id="svgContainer" class="drawing-placeholder"></div>
 
             <div class="info-box">
                 <strong>Sådan virker det</strong>
@@ -176,5 +176,6 @@
 
 <footer th:replace="~{fragments/layout.html :: footer}"></footer>
 
+<script src="/js/index.js"></script>
 </body>
 </html>
