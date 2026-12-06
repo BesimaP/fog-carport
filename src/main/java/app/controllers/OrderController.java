@@ -302,6 +302,7 @@ public class OrderController {
         try {
             int width = Integer.parseInt(ctx.queryParam("width"));
             int length = Integer.parseInt(ctx.queryParam("length"));
+
             Integer shedWidth = null;
             Integer shedLength = null;
             if (ctx.queryParam("shedWidth") != null && ctx.queryParam("shedLength") != null) {
@@ -309,9 +310,19 @@ public class OrderController {
                 shedLength = Integer.parseInt(ctx.queryParam("shedLength"));
             }
 
+            // Same limits as the order form
+            if (width < 240 || width > 600 || length < 240 || length > 780) {
+                ctx.status(400);
+                return;
+            }
+            if (shedWidth != null && (shedWidth < 150 || shedWidth > width
+                    || shedLength < 150 || shedLength > 300 || shedLength > length)) {
+                ctx.status(400);
+                return;
+            }
+
             String svg = new CarportSvg(width, length, shedWidth, shedLength).toString();
             ctx.result(svg);
-
         } catch (NumberFormatException e) {
             ctx.status(400);
         }
