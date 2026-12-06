@@ -250,4 +250,17 @@ public class OrderMapper {
             throw new DatabaseException("Målene kunne ikke gemmes.");
         }
     }
+
+    // Saves the sales price. Uses the connection from the service (transaction)
+    public void updateSalesPrice(int orderId, double salesPrice, Connection connection) throws DatabaseException {
+        String query = "UPDATE orders SET sales_price = ? WHERE order_id = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setDouble(1, salesPrice);
+            stmt.setInt(2, orderId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Salgsprisen kunne ikke gemmes", e);
+            throw new DatabaseException("Salgsprisen kunne ikke gemmes.");
+        }
+    }
 }

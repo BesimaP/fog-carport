@@ -11,6 +11,7 @@ import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AdminController {
@@ -26,6 +27,116 @@ public class AdminController {
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
         app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
         app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
+        app.routes.get("/admin/orders/{id}/edit", ctx -> showEditMeasurements(ctx));
+        app.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
+    }
+
+
+    // Shows the page where the seller can change the measurements (GET /admin/orders/{id}/edit)
+    private void showEditMeasurements(Context ctx) {
+        // Only logged-in admins may see this page
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null){
+            ctx.redirect("/login");
+            return;
+        }
+        if (!user.isAdmin()){
+            ctx.status(403);
+            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
+            ctx.render("error");
+            return;
+        }
+
+        try {
+            int orderId = Integer.parseInt(ctx.pathParam("id"));
+            Order order = orderService.getOrderById(orderId);
+            if (order == null) {
+                ctx.redirect("/admin/orders");
+                return;
+            }
+            showEditPage(ctx, order, null);
+        } catch (NumberFormatException e) {
+            ctx.redirect("/admin/orders");
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.render("error");
+        }
+    }
+
+    // Saves the new measurements and recalculates everything (POST /admin/orders/{id}/measurements)
+    private void updateMeasurements(Context ctx) {
+        // Only logged-in admins may change the measurements
+        User user = ctx.sessionAttribute("currentUser");
+        if (user == null){
+            ctx.redirect("/login");
+            return;
+        }
+        if (!user.isAdmin()){
+            ctx.status(403);
+            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
+            ctx.render("error");
+            return;
+        }
+
+        int orderId;
+        try {
+            orderId = Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            ctx.redirect("/admin/orders");
+            return;
+        }
+
+        try {
+            int width = Integer.parseInt(ctx.formParam("width"));
+            int length = Integer.parseInt(ctx.formParam("length"));
+            int height = Integer.parseInt(ctx.formParam("height"));
+
+            orderService.updateMeasurements(orderId, width, length, height);
+            ctx.redirect("/admin/orders/" + orderId);
+
+        } catch (NumberFormatException e) {
+            // Missing or wrong value (for example a paid order, where the fields are locked)
+            ctx.redirect("/admin/orders/" + orderId + "/edit");
+        } catch (DatabaseException e) {
+            // For example "Målene kan ikke rettes, når ordren er betalt": show the page again with the message
+            try {
+                Order order = orderService.getOrderById(orderId);
+                if (order == null) {
+                    ctx.redirect("/admin/orders");
+                    return;
+                }
+                showEditPage(ctx, order, e.getMessage());
+            } catch (DatabaseException ex) {
+                ctx.attribute("errorMessage", ex.getMessage());
+                ctx.render("error");
+            }
+        }
+    }
+
+    // Puts the order, the dropdown lists and the chosen measurements on the edit page
+    private void showEditPage(Context ctx, Order order, String errorMessage) {
+        List<Integer> widths = new ArrayList<>();
+        for (int width = 240; width <= 600; width += 30) {
+            widths.add(width);
+        }
+        List<Integer> lengths = new ArrayList<>();
+        for (int length = 240; length <= 780; length += 30) {
+            lengths.add(length);
+        }
+        List<Integer> heights = new ArrayList<>();
+        for (int height = 210; height <= 240; height += 10) {
+            heights.add(height);
+        }
+
+        ctx.attribute("order", order);
+        ctx.attribute("widths", widths);
+        ctx.attribute("lengths", lengths);
+        ctx.attribute("heights", heights);
+        ctx.attribute("selectedWidth", order.getWidth());
+        ctx.attribute("selectedLength", order.getLength());
+        ctx.attribute("selectedHeight", order.getHeight());
+        ctx.attribute("errorMessage", errorMessage);
+        ctx.render("admin-edit-measurements");
     }
 
     // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
