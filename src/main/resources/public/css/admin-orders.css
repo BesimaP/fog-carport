@@ -306,3 +306,29 @@
     font-weight: 600;
     text-decoration: none;
 }
+
+/* "Ret mål" page */
+.fields {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 640px;
+}
+
+.info, .locked {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.info   { background: #eef4fc; color: #1a4f9c; }
+.locked { background: #eef0f3; color: #4a5563; }
+
+.cancel {
+    background: #fff;
+    border: 1px solid #d5dbe2;
+}
+
+@media (max-width: 600px) {
+    .fields { grid-template-columns: 1fr; }
+}
