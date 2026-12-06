@@ -232,4 +232,22 @@ public class OrderMapper {
             throw new DatabaseException("Status kunne ikke opdateres");
         }
     }
+
+    // Saves new measurements on an order. Uses the connection from the service (transaction)
+    public void updateMeasurements(Order order, Connection connection) throws DatabaseException {
+        String query = "UPDATE orders SET width = ?, length = ?, height = ?, shed_width = ?, shed_length = ? WHERE order_id = ?";
+
+        try(PreparedStatement stmt = connection.prepareStatement(query)){
+            stmt.setInt(1, order.getWidth());
+            stmt.setInt(2, order.getLength());
+            stmt.setInt(3, order.getHeight());
+            stmt.setObject(4, order.getShedWidth());
+            stmt.setObject(5, order.getShedLength());
+            stmt.setInt(6, order.getOrderId());
+            stmt.executeUpdate();
+        } catch (SQLException e){
+            logger.error("Målene kunne ikke gemmes", e);
+            throw new DatabaseException("Målene kunne ikke gemmes.");
+        }
+    }
 }
