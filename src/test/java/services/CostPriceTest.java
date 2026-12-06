@@ -51,4 +51,18 @@ public class CostPriceTest {
         assertEquals(2100.00, costPrice, 0.001);
     }
 
+    @Test
+    void calcCostPrice_severalLines_addsAllLines() {
+        // Arrange: one post line (per meter) and one plate line (per piece)
+        List<OrderItem> items = new ArrayList<>();
+        items.add(new OrderItem(post, 300, 4, "Stolper"));
+        items.add(new OrderItem(plate, 600, 6, "Tagplader"));
+
+        // Act
+        double costPrice = orderService.calcCostPrice(items);
+
+        // Assert: 540 + 2100 = 2640
+        assertEquals(2640.00, costPrice, 0.001);
+    }
+
 }
