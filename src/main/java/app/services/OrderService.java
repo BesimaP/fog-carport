@@ -69,7 +69,7 @@ public class OrderService {
             }
         } catch (SQLException e) {
             logger.error("Kunne ikke gemme bestillingen", e);
-            throw new DatabaseException("Kunne ikke gemme bestillingen", e.getMessage());
+            throw new DatabaseException("Kunne ikke gemme bestillingen");
         }
     }
 
