@@ -34,7 +34,7 @@
                         th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA') + ' kr.'}"></td>
                     <td data-label="">
                         <!-- Every order has a page with the drawing, also while it waits for an offer -->
-                        <a class="button"
+                        <a class="button button-secondary"
                            th:href="@{/my-orders/{id}(id=${order.orderId})}">Se ordre</a>
                     </td>
                 </tr>
