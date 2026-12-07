@@ -220,11 +220,10 @@ public class OrderController {
                 ctx.redirect("/my-orders");
                 return;
             }
-            String svgTop = new CarportSvg(order.getWidth(), order.getLength(),
-                    order.getShedWidth(), order.getShedLength()).toString();
 
             ctx.attribute("order", order);
-            ctx.attribute("svgTop", svgTop);
+            ctx.attribute("svgTop", orderService.createDrawing(order));
+
             if (order.getStatus() == Status.PAID) {
                 ctx.attribute("orderItems", orderService.getOrderItems(orderId));
             }
