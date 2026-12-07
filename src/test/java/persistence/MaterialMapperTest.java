@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class MaterialMapperTest extends TestDatabase {
 
     @Test
-    void getAllMaterials_returnsAllMaterials() throws DatabaseException {
+    void getAllMaterialsReturnsAllMaterials() throws DatabaseException {
 
         List<Material> getAllMaterials = materialMapper.getAllMaterials();
         assertEquals(7, getAllMaterials.size());
@@ -19,7 +19,7 @@ public class MaterialMapperTest extends TestDatabase {
     }
 
     @Test
-    void getAllMaterials_readsAllFieldsCorrectly() throws DatabaseException {
+    void getAllMaterialsReadsAllFieldsCorrectly() throws DatabaseException {
         List<Material> materials = materialMapper.getAllMaterials();
         Material post = findByItemNumber(materials, "1001");
 

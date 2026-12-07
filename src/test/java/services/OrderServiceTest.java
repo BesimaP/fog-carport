@@ -14,7 +14,7 @@
     public class OrderServiceTest extends TestDatabase {
 
         @Test
-        void placeOrder_newEmail_createsUserWithHashedPassword() throws Exception {
+        void placeOrderWithNewEmailCreatesUserWithHashedPassword() throws Exception {
             User user = new User("Ny Kunde", "ny@test.dk", "33333333", "Nyvej 3", null);
             Order order = new Order(user, 600, 780, 210, null, null, null);
             orderService.placeOrder(order, "hemmelig");
@@ -27,7 +27,7 @@
         }
 
         @Test
-        void placeOrder_loggedIn_noNewUser() throws Exception {
+        void placeOrderWhenLoggedInCreatesNoNewUser() throws Exception {
             try (Connection connection = connectionPool.getConnection()) {
                 User user = userMapper.getUserByEmail("kunde@test.dk", connection);
                 Order order = new Order(user, 600, 780, 210, null, null, null);
@@ -38,7 +38,7 @@
         }
 
         @Test
-        void placeOrder_knownEmailWrongPassword_throws() throws Exception {
+        void placeOrderWithKnownEmailAndWrongPasswordThrows() throws Exception {
             User user = new User("Test", "kunde@test.dk", "12345678", "Testvej 1", null);
             Order order = new Order(user, 600, 780, 210, null, null, null);
             try {

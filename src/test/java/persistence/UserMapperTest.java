@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UserMapperTest extends TestDatabase {
 
     @Test
-    void getUserByEmail_existingEmail_returnsUser() throws Exception {
+    void getUserByEmailReturnsUserWhenEmailExists() throws Exception {
         try (Connection connection = connectionPool.getConnection()) {
             User user = userMapper.getUserByEmail("kunde@test.dk", connection);
             assertNotNull(user);
@@ -18,7 +18,7 @@ public class UserMapperTest extends TestDatabase {
     }
 
     @Test
-    void getUserByEmail_nonExistingEmail_returnsNull() throws Exception {
+    void getUserByEmailReturnsNullWhenEmailDoesNotExist() throws Exception {
         try (Connection connection = connectionPool.getConnection()) {
             User user = userMapper.getUserByEmail("findes@ikke.dk", connection);
             assertNull(user);
@@ -26,7 +26,7 @@ public class UserMapperTest extends TestDatabase {
     }
 
     @Test
-    void createUser_newUser_getsId() throws Exception {
+    void createUserGivesNewUserAnId() throws Exception {
         try (Connection connection = connectionPool.getConnection()) {
             User user = new User("Ny Kunde", "ny@test.dk", "33333333", "Nyvej 3", "hash");
             User created = userMapper.createUser(user, connection);

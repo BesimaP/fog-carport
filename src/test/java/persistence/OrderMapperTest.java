@@ -16,7 +16,7 @@
     public class OrderMapperTest extends TestDatabase{
 
         @Test
-        void createOrder_newOrder_getsId() throws Exception {
+        void createOrderGivesNewOrderAnId() throws Exception {
             try(Connection connection = connectionPool.getConnection()){
                 User user = userMapper.getUserByEmail("kunde@test.dk", connection);
                 Order order = new Order(user, 600, 780, 210, null, null, null);
