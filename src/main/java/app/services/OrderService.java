@@ -5,6 +5,8 @@ import app.exceptions.DatabaseException;
 import app.persistence.*;
 import org.mindrot.jbcrypt.BCrypt;
 import app.dto.OrderDto;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,8 @@ public class OrderService {
     private final OrderMapper orderMapper;
     private final MaterialMapper materialMapper;
     private final OrderItemMapper orderItemMapper;
+    private static final Logger logger =
+            LoggerFactory.getLogger(OrderService.class);
 
     // The connection pool and mappers are given from outside (dependency injection)
     public OrderService(ConnectionPool connectionPool, UserMapper userMapper, OrderMapper orderMapper,
@@ -64,6 +68,7 @@ public class OrderService {
                 throw e;
             }
         } catch (SQLException e) {
+            logger.error("Kunne ikke gemme bestillingen", e);
             throw new DatabaseException("Kunne ikke gemme bestillingen", e.getMessage());
         }
     }
@@ -156,7 +161,7 @@ public class OrderService {
         if (order == null || order.getStatus() != Status.INQUIRY) {
             throw new DatabaseException("Tilbud kan kun sendes på en ny forespørgsel");
         }
-        orderMapper.updateSalesPrice(orderId, salesPrice, Status.OFFER_SENT);
+        orderMapper.updateSalesPriceAndStatus(orderId, salesPrice, Status.OFFER_SENT);
     }
 
     // Sets the order to "Betalt" if the offer has been sent
@@ -204,7 +209,8 @@ public class OrderService {
                 throw e;
             }
         } catch (SQLException e) {
-            throw new DatabaseException("Målene kunne ikke gemmes", e.getMessage());
+            logger.error("Målene kunne ikke gemmes", e);
+            throw new DatabaseException("Målene kunne ikke gemmes");
         }
     }
 
