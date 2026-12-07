@@ -30,6 +30,10 @@ public class OrderService {
 
     // Saves the user, the order and the parts list in one transaction (all or nothing)
     public Order placeOrder(Order order, String password) throws DatabaseException {
+        // Check the measurements on the server too, so a changed request cannot save wrong sizes
+        checkMeasurements(order.getWidth(), order.getLength(), order.getHeight(),
+                order.getShedWidth(), order.getShedLength());
+
         List<Material> materials = materialMapper.getAllMaterials();
         try (Connection connection = connectionPool.getConnection()) {
             try {
@@ -177,20 +181,8 @@ public class OrderService {
             throw new DatabaseException("Målene kan ikke rettes, når tilbuddet er sendt");
         }
 
-        // Same limits as the order form and /drawing
-        if (width < 240 || width > 600 || length < 240 || length > 780 || height < 210 || height > 240) {
-            throw new DatabaseException("Vælg mål fra listerne");
-        }
-
-        // The shed rules from the order form must still hold with the new measurements
-        if (existing.getShedWidth() != null) {
-            if (height < 240) {
-                throw new DatabaseException("Med redskabsrum skal højden være mindst 240 cm");
-            }
-            if (existing.getShedWidth() > width || existing.getShedLength() > length) {
-                throw new DatabaseException("Redskabsrummet er større end de nye mål");
-            }
-        }
+        // The new measurements must follow the same rules as the order form (the shed is kept)
+        checkMeasurements(width, length, height, existing.getShedWidth(), existing.getShedLength());
 
         // Same order, but with the new measurements
         Order updated = new Order(orderId, existing.getUser(), width, length, height,
@@ -213,6 +205,31 @@ public class OrderService {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Målene kunne ikke gemmes", e.getMessage());
+        }
+    }
+
+    // Checks that the measurements are inside the limits of the dropdowns.
+    // Used by both placeOrder and updateMeasurements, so the rules are only written one place
+    private void checkMeasurements(int width, int length, int height, Integer shedWidth, Integer shedLength)
+            throws DatabaseException {
+        if (width < 240 || width > 600 || length < 240 || length > 780 || height < 210 || height > 240) {
+            throw new DatabaseException("Vælg mål fra listerne");
+        }
+
+        // The shed is optional, so it is only checked when the customer chose one
+        if (shedWidth != null && shedLength != null) {
+            if (shedWidth < 150 || shedLength < 150 || shedLength > 300) {
+                throw new DatabaseException("Vælg mål fra listerne");
+            }
+            if (height < 240) {
+                throw new DatabaseException("Med redskabsrum skal højden være mindst 240 cm");
+            }
+            if (shedWidth > width) {
+                throw new DatabaseException("Redskabsrummet må ikke være bredere end carporten");
+            }
+            if (shedLength > length) {
+                throw new DatabaseException("Redskabsrummet må ikke være dybere end carporten");
+            }
         }
     }
 
