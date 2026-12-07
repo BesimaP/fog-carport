@@ -8,12 +8,6 @@
 <main>
     <div class="requests-page">
 
-        <!-- Shown if the order number does not exist -->
-        <div th:if="${message}">
-            <p class="error" th:text="${message}">Forespørgslen findes ikke</p>
-            <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
-        </div>
-
         <!-- Shown only if the order exists -->
         <div th:if="${order}">
 
@@ -35,7 +29,7 @@
                     <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
                     <!-- Shed is optional, so only show it if it exists -->
                     <span th:if="${order.shedWidth != null}"
-                          th:text="', redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">, redskabsrum 300 × 210 cm</span>
+                          th:text="'· redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">· redskabsrum 300 × 210 cm</span>
                 </p>
                 <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
             </div>

@@ -212,8 +212,8 @@ public class OrderController {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             Order order = orderService.getOrderById(orderId);
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
             if (order.getUser().getUserId() != user.getUserId()) {
@@ -277,8 +277,8 @@ public class OrderController {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             Order order = orderService.getOrderById(orderId);
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
             // A customer may only pay their own order

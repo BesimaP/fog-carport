@@ -65,7 +65,7 @@ public class AdminController {
         } catch (IllegalArgumentException e) {
             ctx.redirect("/admin/orders");
         } catch (DatabaseException e){
-            ctx.attribute("message", e.getMessage());
+            ctx.attribute("errorMessage", e.getMessage());
             ctx.render("admin-orders");
         }
     }
@@ -92,8 +92,8 @@ public class AdminController {
             Order order = orderService.getOrderById(orderId);
 
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("admin-order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
 
