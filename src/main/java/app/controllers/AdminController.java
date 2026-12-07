@@ -5,7 +5,6 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
-import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -99,7 +98,7 @@ public class AdminController {
             ctx.attribute("order", order);
             ctx.attribute("marginPercent", order.getMarginPercent());
             ctx.attribute("orderItems", orderService.getOrderItems(orderId));
-            ctx.attribute("svgTop", createDrawing(order));
+            ctx.attribute("svgTop", orderService.createDrawing(order));
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
@@ -159,14 +158,8 @@ public class AdminController {
         ctx.attribute("marginPercent", order.getMarginPercent());
         ctx.attribute("orderItems", orderService.getOrderItems(orderId));
         ctx.attribute("priceError", message);
-        ctx.attribute("svgTop", createDrawing(order));
+        ctx.attribute("svgTop", orderService.createDrawing(order));
         ctx.render("admin-order-details");
-    }
-
-    // Creates the top-view drawing of the carport for the order
-    private String createDrawing(Order order) {
-        return new CarportSvg(order.getWidth(), order.getLength(),
-                order.getShedWidth(), order.getShedLength()).toString();
     }
 
     // Shows the page where the seller can change the measurements (GET /admin/orders/{id}/edit)
