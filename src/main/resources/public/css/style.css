@@ -14,7 +14,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, Helvetica, Arial, sans-serif;
     color: var(--text);
     background: var(--light-grey);
     min-height: 100vh;
@@ -77,6 +77,8 @@ input, select, textarea {
     border: 1px solid var(--border);
     border-radius: 4px;
     font-size: 16px;
+    /* Form fields do not inherit the font by themselves, so we tell them to use Inter */
+    font-family: inherit;
 }
 
 /* ===== Buttons ===== */
@@ -90,6 +92,8 @@ button, .button {
     margin-top: 16px;
     font-size: 16px;
     font-weight: bold;
+    /* Buttons do not inherit the font by themselves either */
+    font-family: inherit;
     text-decoration: none;
     cursor: pointer;
 }
@@ -138,11 +142,12 @@ footer {
     background: var(--fog-blue);
     color: white;
     text-align: center;
-    padding: 16px;
+    padding: 16px 0;
 }
 
 .footer-info {
-    max-width: 1100px;
+    max-width: 1280px;
+    padding: 0 32px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -195,6 +200,7 @@ footer a {
     display: grid;
     grid-template-columns:1.2fr 1fr;
     gap: 24px;
+    align-items: start;
 }
 
 .card{
@@ -307,6 +313,15 @@ footer a {
     .form-row {
         grid-template-columns: 1fr;
     }
+
+    /* Keep the shed checkbox and its text on one line, and put the hint below */
+    .checkbox-label {
+        display: inline;
+    }
+
+    .checkbox-label .hint {
+        display: block;
+    }
 }
 
 /* ===== Success message ===== */
@@ -316,4 +331,111 @@ footer a {
     border: 1px solid #2e7d32;
     border-radius: 4px;
     padding: 12px;
+}
+
+
+/* ===== Shared table (admin list, Mine ordrer and parts lists) ===== */
+/* Table – overrides the general table rules */
+.card-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.card-table th,
+.card-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0f3;
+    color: #1d2733;
+}
+
+.card-table th {
+    background: #f4f6f8;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.card-table th:nth-child(5),
+.card-table td:nth-child(5) {
+    text-align: center;
+}
+
+.card-table td:last-child {
+    text-align: right;
+}
+
+.card-table td[colspan] {
+    text-align: center;
+    color: #6b7685;
+    padding: 24px;
+}
+
+.card-table a {
+    color: #1a5fb4;
+}
+.card-table a.button {
+    color: var(--fog-blue);
+}
+
+/* Mobile: each row is shown as a card */
+@media (max-width: 600px) {
+    .card-table thead {
+        display: none;
+    }
+
+    .card-table,
+    .card-table tbody,
+    .card-table tr,
+    .card-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .card-table {
+        border: none;
+        background: none;
+    }
+
+    .card-table tr {
+        background: #fff;
+        border: 1px solid #e3e8ee;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+    }
+
+    .card-table td,
+    .card-table td:nth-child(5),
+    .card-table td:last-child {
+        display: flex;
+        justify-content: space-between;
+        text-align: right;
+        border-bottom: none;
+        padding: 6px 16px;
+        gap: 16px;
+    }
+
+    .card-table td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7685;
+        flex-shrink: 0;
+    }
+
+    .card-table td[colspan]::before {
+        content: none;
+    }
 }

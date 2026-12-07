@@ -1,5 +1,4 @@
 .requests-page {
-    font-family: Inter, Helvetica, Arial, sans-serif;
     color: #1d2733;
 }
 
@@ -12,9 +11,7 @@
 
 .requests-title {
     margin: 0;
-    font-size: 24px;
     font-weight: 700;
-    color: #1d2733;
 }
 
 .filter-group {
@@ -41,56 +38,6 @@
     border-color: var(--fog-yellow);
 }
 
-/* Tabel – overskriver de generelle table-regler */
-.requests-table {
-    border-collapse: separate;
-    border-spacing: 0;
-    background: #fff;
-    border: 1px solid #e3e8ee;
-    border-radius: 10px;
-    overflow: hidden;
-    font-size: 14px;
-}
-
-.requests-table th,
-.requests-table td {
-    padding: 14px 16px;
-    border-bottom: 1px solid #edf0f3;
-    color: #1d2733;
-}
-
-.requests-table th {
-    background: #f4f6f8;
-    padding: 12px 16px;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.requests-table tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.requests-table th:nth-child(5),
-.requests-table td:nth-child(5) {
-    text-align: center;
-}
-
-.requests-table td:last-child {
-    text-align: right;
-}
-
-.requests-table td[colspan] {
-    text-align: center;
-    color: #6b7685;
-    padding: 24px;
-}
-
-.requests-table a {
-    color: #1a5fb4;
-}
-
 /* Status */
 .status-badge {
     padding: 3px 10px;
@@ -102,7 +49,6 @@
 .status-INQUIRY    { background: #fdf0c8; color: #8a5a00; }
 .status-OFFER_SENT { background: #e3edfb; color: #1a4f9c; }
 .status-PAID       { background: #e3f4ea; color: #1e6b3a; }
-
 
 /* Order details (US-4) */
 
@@ -117,9 +63,7 @@
 /* "Forespørgsel 1042" – big and bold */
 .details-title {
     margin: 0;
-    font-size: 32px;
     font-weight: 700;
-    color: #1d2733;
 }
 
 /* "· Mette Jensen · 12 34 56 78" – grey and normal weight */
@@ -155,7 +99,7 @@
     color: #1d2733;
 }
 
-.bom .requests-table td:last-child {
+.bom .card-table td:last-child {
     text-align: left;
 }
 
@@ -239,53 +183,6 @@
         flex-direction: column;
         align-items: flex-start;
         gap: 12px;
-    }
-
-    .requests-table thead {
-        display: none;
-    }
-
-    .requests-table,
-    .requests-table tbody,
-    .requests-table tr,
-    .requests-table td {
-        display: block;
-        width: 100%;
-    }
-
-    .requests-table {
-        border: none;
-        background: none;
-    }
-
-    .requests-table tr {
-        background: #fff;
-        border: 1px solid #e3e8ee;
-        border-radius: 10px;
-        margin-bottom: 12px;
-        padding: 8px 0;
-    }
-
-    .requests-table td,
-    .requests-table td:nth-child(5),
-    .requests-table td:last-child {
-        display: flex;
-        justify-content: space-between;
-        text-align: right;
-        border-bottom: none;
-        padding: 6px 16px;
-    }
-
-    .requests-table td::before {
-        content: attr(data-label);
-        font-weight: 700;
-        font-size: 12px;
-        text-transform: uppercase;
-        color: #6b7685;
-    }
-
-    .requests-table td[colspan]::before {
-        content: none;
     }
 
     .details-grid {

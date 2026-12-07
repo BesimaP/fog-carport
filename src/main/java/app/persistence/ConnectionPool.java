@@ -24,12 +24,11 @@ public class ConnectionPool
     {
     }
 
-public static ConnectionPool getInstance()
-{
-    getInstance(null, null, null, null);
-    return instance;
-}
-
+    public static ConnectionPool getInstance()
+    {
+        getInstance(null, null, null, null);
+        return instance;
+    }
 
     /***
      * Getting a singleton instance of a Hikari Connection Pool with specific credentials
@@ -91,7 +90,7 @@ public static ConnectionPool getInstance()
     private static HikariDataSource createHikariConnectionPool(String user, String password, String url, String db)
     {
         Logger.getLogger("web").log(Level.INFO,
-                String.format("Connection Pool created for: (%s, %s, %s, %s)", user, password, url, db));
+                String.format("Connection Pool created for: (%s, %s, %s)", user, url, db));
         HikariConfig config = new HikariConfig();
         config.setDriverClassName("org.postgresql.Driver");
         config.setJdbcUrl(String.format(url, db));

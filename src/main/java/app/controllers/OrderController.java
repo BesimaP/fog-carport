@@ -212,8 +212,8 @@ public class OrderController {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             Order order = orderService.getOrderById(orderId);
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
             if (order.getUser().getUserId() != user.getUserId()) {
@@ -251,10 +251,10 @@ public class OrderController {
             ctx.attribute("selectedHeight", Integer.parseInt(ctx.formParam("height")));
         }
         ctx.attribute("hasShed", ctx.formParam("hasShed") != null);
-        if(!ctx.formParam("shedWidth").isEmpty()) {
+        if (!ctx.formParam("shedWidth").isEmpty()) {
             ctx.attribute("selectedShedWidth", Integer.parseInt(ctx.formParam("shedWidth")));
         }
-        if(!ctx.formParam("shedLength").isEmpty()){
+        if (!ctx.formParam("shedLength").isEmpty()) {
             ctx.attribute("selectedShedLength", Integer.parseInt(ctx.formParam("shedLength")));
         }
         ctx.attribute("name", ctx.formParam("name"));
@@ -277,8 +277,8 @@ public class OrderController {
             int orderId = Integer.parseInt(ctx.pathParam("id"));
             Order order = orderService.getOrderById(orderId);
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
             // A customer may only pay their own order

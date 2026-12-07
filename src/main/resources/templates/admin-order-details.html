@@ -1,18 +1,12 @@
 <!DOCTYPE html>
 <html lang="da" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout.html :: head('Ordre detaljer')}"></head>
+<head th:replace="~{fragments/layout.html :: head('Ordredetaljer')}"></head>
 <body>
 
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
 <main>
     <div class="requests-page">
-
-        <!-- Shown if the order number does not exist -->
-        <div th:if="${message}">
-            <p class="error" th:text="${message}">Forespørgslen findes ikke</p>
-            <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
-        </div>
 
         <!-- Shown only if the order exists -->
         <div th:if="${order}">
@@ -35,7 +29,7 @@
                     <span th:text="${order.width} + ' × ' + ${order.length} + ' cm, højde ' + ${order.height} + ' cm'">600 × 780 cm, højde 240 cm</span>
                     <!-- Shed is optional, so only show it if it exists -->
                     <span th:if="${order.shedWidth != null}"
-                          th:text="', redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">, redskabsrum 300 × 210 cm</span>
+                          th:text="'· redskabsrum ' + ${order.shedWidth} + ' × ' + ${order.shedLength} + ' cm'">· redskabsrum 300 × 210 cm</span>
                 </p>
                 <a class="back-link" th:href="@{/admin/orders}">← Tilbage til forespørgsler</a>
             </div>
@@ -84,7 +78,7 @@
                     <h2>Stykliste</h2>
                     <p>🔒 Kunden ser først styklisten, når ordren er betalt.</p>
 
-                    <table class="requests-table">
+                    <table class="card-table">
                         <thead>
                             <tr>
                                 <th>Antal</th>

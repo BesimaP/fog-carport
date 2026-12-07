@@ -10,9 +10,9 @@
 
     <div class="requests-page">
 
-        <!--Filtering section-->
+        <!-- Filter buttons for the status -->
         <div class="requests-header">
-            <h3 class="requests-title">Forespørgsler</h3>
+            <h1 class="requests-title">Forespørgsler</h1>
             <div class="filter-group">
                 <a class="filter" th:href="@{/admin/orders}"
                    th:classappend="${selectedStatus == null} ? 'active'">Alle</a>
@@ -20,16 +20,16 @@
                    th:classappend="${selectedStatus == 'INQUIRY'} ? 'active'" th:text="'Nye (' + ${newCount} + ')'">Nye
                     (2)</a>
                 <a class="filter" th:href="@{/admin/orders(status='OFFER_SENT')}"
-                   th:classappend="${selectedStatus == 'OFFER_SENT'} ? 'active'">Tilbud</a>
+                   th:classappend="${selectedStatus == 'OFFER_SENT'} ? 'active'">Tilbud sendt</a>
                 <a class="filter" th:href="@{/admin/orders(status='PAID')}"
                    th:classappend="${selectedStatus == 'PAID'} ? 'active'">Betalt</a>
             </div>
         </div>
 
-        <p class="error" th:if="${message}" th:text="${message}"></p>
+        <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
         <div>
-            <table class="requests-table">
+            <table class="card-table">
                 <thead class="table-header">
                 <tr>
                     <th class="column">Nr.</th>
@@ -60,12 +60,12 @@
 
                     <!-- Link for request details -->
                     <td class="col-action">
-                        <a class="action-link" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Se</a>
+                        <a class="button" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Se forespørgsel</a>
                     </td>
                 </tr>
 
 
-                <!-- if the screen is blank -->
+                <!-- Shown when there are no orders -->
                 <tr class="table-empty" th:if="${#lists.isEmpty(orders)}">
                     <td colspan="6">Der er ingen forespørgsler.</td>
                 </tr>

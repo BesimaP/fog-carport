@@ -100,11 +100,11 @@ public class Order {
     }
 
     // Suggested sales price: cost price + 50 % markup
-    public double getSuggestedSalesPrice(){
+    public double getSuggestedSalesPrice() {
         return Math.round(costPrice * MARKUP);
     }
 
-    public void setSalesPrice(double salesPrice){
+    public void setSalesPrice(double salesPrice) {
         this.salesPrice = salesPrice;
     }
 }

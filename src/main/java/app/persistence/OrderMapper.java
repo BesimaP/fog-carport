@@ -77,7 +77,7 @@ public class OrderMapper {
         return orders;
     }
 
-    // It retrieves all requests from the database.
+    // Returns all orders, newest first
     public List<OrderDto> getAllOrders() throws DatabaseException {
         List<OrderDto> orders = new ArrayList<>();
         String query = "SELECT orders.order_id, users.name, orders.width, orders.length, " +
@@ -237,7 +237,7 @@ public class OrderMapper {
     public void updateMeasurements(Order order, Connection connection) throws DatabaseException {
         String query = "UPDATE orders SET width = ?, length = ?, height = ?, shed_width = ?, shed_length = ? WHERE order_id = ?";
 
-        try(PreparedStatement stmt = connection.prepareStatement(query)){
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, order.getWidth());
             stmt.setInt(2, order.getLength());
             stmt.setInt(3, order.getHeight());
@@ -245,7 +245,7 @@ public class OrderMapper {
             stmt.setObject(5, order.getShedLength());
             stmt.setInt(6, order.getOrderId());
             stmt.executeUpdate();
-        } catch (SQLException e){
+        } catch (SQLException e) {
             logger.error("Målene kunne ikke gemmes", e);
             throw new DatabaseException("Målene kunne ikke gemmes.");
         }

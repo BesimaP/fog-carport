@@ -17,13 +17,13 @@ import java.util.List;
 public class AdminController {
     private final OrderService orderService;
 
-    // Administrator sees all requests and these requests were made in orderservice
-    public AdminController(OrderService orderService){
+    // The service is given from outside (constructor injection), like in the other controllers
+    public AdminController(OrderService orderService) {
         this.orderService = orderService;
     }
 
     // Registers the routes this controller handles
-    public void addRoutes(JavalinConfig app){
+    public void addRoutes(JavalinConfig app) {
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
         app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
         app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
@@ -31,28 +31,36 @@ public class AdminController {
         app.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
     }
 
-    // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
-    private void showAdminOrders(@NotNull Context ctx) {
-
-        // Only logged-in admins may see this page
+    // Checks that the user is logged in as admin. Not logged in: sent to login.
+    // Logged in as customer: sees "Du har ikke adgang". Returns false in both cases
+    private boolean isAdmin(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
+        if (user == null) {
             ctx.redirect("/login");
-            return;
+            return false;
         }
-
-        if (!user.isAdmin()){
+        if (!user.isAdmin()) {
             ctx.status(403);
             ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
             ctx.render("error");
+            return false;
+        }
+        return true;
+    }
+
+    // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
+    private void showAdminOrders(@NotNull Context ctx) {
+
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
-        // Depending on the status, requests are received or all requests are shown.
+        // Shows all orders, or only the orders with the chosen status
         try {
             String statusParam = ctx.queryParam("status");
             Status status = null;
-            if (statusParam != null){
+            if (statusParam != null) {
                 status = Status.valueOf(statusParam);
             }
             List<OrderDto> orders = orderService.getOrders(status);
@@ -64,8 +72,8 @@ public class AdminController {
             ctx.render("admin-orders");
         } catch (IllegalArgumentException e) {
             ctx.redirect("/admin/orders");
-        } catch (DatabaseException e){
-            ctx.attribute("message", e.getMessage());
+        } catch (DatabaseException e) {
+            ctx.attribute("errorMessage", e.getMessage());
             ctx.render("admin-orders");
         }
     }
@@ -73,17 +81,8 @@ public class AdminController {
     // Shows one request with customer details
     private void showAdminOrderDetails(Context ctx) {
 
-        // Only logged-in admins may see this page
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null) {
-            ctx.redirect("/login");
-            return;
-        }
-
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -92,8 +91,8 @@ public class AdminController {
             Order order = orderService.getOrderById(orderId);
 
             if (order == null) {
-                ctx.attribute("message", "Forespørgslen findes ikke");
-                ctx.render("admin-order-details");
+                ctx.attribute("errorMessage", "Forespørgslen findes ikke");
+                ctx.render("error");
                 return;
             }
 
@@ -112,18 +111,9 @@ public class AdminController {
     }
 
     // Saves the sales price and sends the offer (status -> OFFER_SENT)
-    private void sendOffer (Context ctx) {
-        // Only logged-in admins may send offers
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+    private void sendOffer(Context ctx) {
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -132,7 +122,7 @@ public class AdminController {
             String salesPriceParam = ctx.formParam("salesPrice");
 
             // The price field must not be empty
-            if (salesPriceParam == null|| salesPriceParam.isBlank()){
+            if (salesPriceParam == null || salesPriceParam.isBlank()) {
                 showPriceError(ctx, orderId, "Skriv en salgspris");
                 return;
             }
@@ -140,7 +130,7 @@ public class AdminController {
             double salesPrice = Double.parseDouble(salesPriceParam);
 
             // The price must be a positive number
-            if(salesPrice <= 0){
+            if (salesPrice <= 0) {
                 showPriceError(ctx, orderId, "Salgsprisen skal være større end 0");
                 return;
             }
@@ -148,9 +138,9 @@ public class AdminController {
             orderService.sendOffer(orderId, salesPrice);
             ctx.redirect("/admin/orders/" + orderId);
 
-        } catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             ctx.redirect("/admin/orders");
-        } catch (DatabaseException e){
+        } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
         }
@@ -160,7 +150,7 @@ public class AdminController {
     // Shows the details page again with an error message in the price box
     private void showPriceError(Context ctx, int orderId, String message) throws DatabaseException {
         Order order = orderService.getOrderById(orderId);
-        if (order == null){
+        if (order == null) {
             ctx.redirect("/admin/orders");
             return;
         }
@@ -181,16 +171,8 @@ public class AdminController {
 
     // Shows the page where the seller can change the measurements (GET /admin/orders/{id}/edit)
     private void showEditMeasurements(Context ctx) {
-        // Only logged-in admins may see this page
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -212,16 +194,8 @@ public class AdminController {
 
     // Saves the new measurements and recalculates everything (POST /admin/orders/{id}/measurements)
     private void updateMeasurements(Context ctx) {
-        // Only logged-in admins may change the measurements
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 

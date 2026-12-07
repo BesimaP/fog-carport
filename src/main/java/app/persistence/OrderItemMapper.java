@@ -30,7 +30,7 @@ public class OrderItemMapper {
                 "quantity, description) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
-            for (OrderItem item : items){
+            for (OrderItem item : items) {
                 stmt.setInt(1, orderId);
                 stmt.setInt(2, item.getMaterial().getMaterialId());
                 stmt.setInt(3, item.getLength());
@@ -82,7 +82,7 @@ public class OrderItemMapper {
     // Deletes the parts list of one order, so a new one can be made. Uses the connection from the service (transaction)
     public void deleteOrderItems(int orderId, Connection connection) throws DatabaseException {
         String query = "DELETE FROM order_item WHERE order_id = ?";
-        try(PreparedStatement stmt = connection.prepareStatement(query)){
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setInt(1, orderId);
             stmt.executeUpdate();
         } catch (SQLException e) {

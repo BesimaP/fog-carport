@@ -10,8 +10,10 @@
     <div class="card">
         <h1>Der skete en fejl</h1>
         <p class="error" th:text="${errorMessage}"></p>
-        <p>Prøv igen om lidt. Hvis det bliver ved med at fejle, så kontakt Fog.</p>
-        <a href="/">Tilbage til forsiden</a>
+        <p>Hvis det bliver ved med at fejle, så kontakt Fog.</p>
+        <!-- Admins go back to their list, everyone else to the front page -->
+        <a class="button" th:if="${session.currentUser != null and session.currentUser.admin}" href="/admin/orders">Tilbage til forespørgsler</a>
+        <a class="button" th:unless="${session.currentUser != null and session.currentUser.admin}" href="/">Tilbage til forsiden</a>
     </div>
 </main>
 

@@ -26,7 +26,7 @@ public class CostPriceTest {
     }
 
     @Test
-    void calcCostPrice_unitMeter_usesLengthInMeters() {
+    void calcCostPriceUsesLengthInMetersForUnitMeter() {
         // Arrange: 4 posts of 300 cm at 45 kr per meter
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(post, 300, 4, "Stolper"));
@@ -39,7 +39,7 @@ public class CostPriceTest {
     }
 
     @Test
-    void calcCostPrice_unitPiece_ignoresLength() {
+    void calcCostPriceIgnoresLengthForUnitPiece() {
         // Arrange: 6 roof plates at 350 kr per piece
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(plate, 600, 6, "Tagplader"));
@@ -52,7 +52,7 @@ public class CostPriceTest {
     }
 
     @Test
-    void calcCostPrice_severalLines_addsAllLines() {
+    void calcCostPriceAddsAllLines() {
         // Arrange: one post line (per meter) and one plate line (per piece)
         List<OrderItem> items = new ArrayList<>();
         items.add(new OrderItem(post, 300, 4, "Stolper"));

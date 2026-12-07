@@ -8,7 +8,7 @@
 <header class="hero">
     <div>
         <h1>Byg din egen carport</h1>
-        <h3>Vælg dine mål. En sælger kontakter dig med et tilbud og en tegning</h3>
+        <h3>Vælg dine mål. En sælger kontakter dig med et tilbud og en tegning.</h3>
 
     </div>
 </header>
@@ -25,7 +25,7 @@
             <!-- Width and length -->
             <div class="form-row">
                 <div class="field">
-                    <label for="width">Bredde (max 600cm)</label>
+                    <label for="width">Bredde (maks. 600 cm)</label>
                     <select id="width" name="width"
                             th:classappend="${errorField == 'width'} ? 'field-error'">
                         <option value="">Vælg bredde</option>
@@ -36,7 +36,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="length">Længde (max 780cm)</label>
+                    <label for="length">Længde (maks. 780 cm)</label>
                     <select id="length" name="length"
                             th:classappend="${errorField == 'length'} ? 'field-error'">
                         <option value="">Vælg længde</option>
@@ -111,33 +111,33 @@
 
             <div class="field">
                 <label for="name">Navn</label>
-                <input type="text" id="name" name="name" th:value="${name}" required>
+                <input type="text" id="name" name="name" th:value="${name}" placeholder="Fx Mette Jensen" required>
             </div>
             <div class="field">
                 <label for="address">Adresse</label>
-                <input type="text" id="address" name="address" th:value="${address}" required>
+                <input type="text" id="address" name="address" th:value="${address}" placeholder="Fx Lyngbyvej 12, 2800 Kgs. Lyngby" required>
             </div>
             <div class="form-row">
                 <div class="field">
-                    <label for="email">Email</label>
+                    <label for="email">E-mail</label>
                     <input type="email" id="email" name="email" th:value="${email}"
-                           th:classappend="${errorField == 'email'} ? 'field-error'" required>
+                           th:classappend="${errorField == 'email'} ? 'field-error'" placeholder="navn@eksempel.dk" required>
                 </div>
                 <div class="field">
                     <label for="email2">Gentag e-mail</label>
                     <input type="email" id="email2" name="email2" th:value="${email2}"
-                           th:classappend="${errorField == 'email'} ? 'field-error'" required>
+                           th:classappend="${errorField == 'email'} ? 'field-error'" placeholder="navn@eksempel.dk" required>
                 </div>
             </div>
             <div class="form-row">
                 <div class="field">
                     <label for="phone">Telefon</label>
-                    <input type="tel" id="phone" name="phone" th:value="${phone}" required>
+                    <input type="tel" id="phone" name="phone" th:value="${phone}" placeholder="Fx 12 34 56 78" required>
                 </div>
                 <div class="field">
                     <label for="password">Adgangskode</label>
                     <input type="password" id="password" name="password"
-                           th:classappend="${errorField == 'password'} ? 'field-error'" required>
+                           th:classappend="${errorField == 'password'} ? 'field-error'" placeholder="••••••••" required>
                 </div>
             </div>
             </th:block>
@@ -151,7 +151,7 @@
 
             <div class="field">
                 <label for="comment">Bemærkning</label>
-                <textarea id="comment" name="comment" rows="3" th:text="${comment}"></textarea>
+                <textarea id="comment" name="comment" rows="3" th:text="${comment}" placeholder="Fx ønsker om levering"></textarea>
             </div>
 
             <button type="submit" class="submit-button">Send forespørgsel</button>
