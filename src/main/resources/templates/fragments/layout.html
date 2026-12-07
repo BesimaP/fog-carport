@@ -15,14 +15,12 @@
 
     <!--The top menu differs for admins and customers, so an 'if' statement based on 'isAdmin' has been added.-->
 
-    <a th:if="${session.currentUser != null and session.currentUser.admin}" href="/admin/orders">Fog.Admin</a>
+    <a th:if="${session.currentUser != null and session.currentUser.admin}" href="/admin/orders">Fog Admin</a>
     <a th:unless="${session.currentUser != null and session.currentUser.admin}" href="/">Fog</a>
 
     <nav>
         <a th:if="${session.currentUser != null and session.currentUser.admin}" href="/admin/orders">Forespørgsler</a>
         <a th:unless="${session.currentUser != null and session.currentUser.admin}" href="/">Bestil carport</a>
-
-        <a th:if="${session.currentUser != null and session.currentUser.admin}" href="/admin/materials">Materialer</a>
 
         <!-- If the customer log is not ind, the "mine order" will not appear -->
         <a th:if="${session.currentUser != null and !session.currentUser.admin}" href="/my-orders">Mine ordrer</a>

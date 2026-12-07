@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="da" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout.html :: head('Login')}"></head>
+<head th:replace="~{fragments/layout.html :: head('Log ind')}"></head>
 <body>
 
 <header th:replace="~{fragments/layout.html :: header}"></header>
@@ -11,8 +11,8 @@
         <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
         <div class="field">
-            <label for="email">Email</label>
-            <input id="email" name="email" th:value="${email}" type="email" placeholder="Email" required>
+            <label for="email">E-mail</label>
+            <input id="email" name="email" th:value="${email}" type="email" placeholder="E-mail" required>
         </div>
 
         <div class="field">
