@@ -1,0 +1,76 @@
+@startuml domain-model
+title Domænemodel – Fog Carport
+
+hide circle
+hide methods
+skinparam classAttributeIconSize 0
+left to right direction
+
+class Kunde {
+  navn
+  adresse
+  email
+  telefon
+}
+
+class Sælger {
+  navn
+}
+
+class Forespørgsel {
+  dato
+  status
+}
+
+class Carport {
+  bredde
+  længde
+  højde
+}
+
+class Redskabsrum {
+  bredde
+  dybde
+}
+
+class Tilbud {
+  kostpris
+  salgspris
+  /dækningsgrad
+}
+
+class Tegning
+
+class Ordre {
+  dato
+  status
+  samlet pris
+}
+
+class Stykliste {
+  antal
+  længde
+  hjælpetekst
+}
+
+class Materiale {
+  varenummer
+  beskrivelse
+  pris
+  enhed
+}
+
+class Byggevejledning
+
+Kunde "1" -- "1..*" Forespørgsel : sender
+Sælger "0..1" -- "*" Forespørgsel : behandler
+Forespørgsel "1" -- "1" Carport : ønsker
+Carport "1" -- "0..1" Redskabsrum : har
+Forespørgsel "1" -- "0..1" Tilbud : giver
+Tilbud "1" -- "1" Tegning : viser
+Tilbud "1" -- "0..1" Ordre : bliver til
+Ordre "1" -- "1" Stykliste : har
+Ordre "1" -- "1" Byggevejledning : følger med
+Stykliste "*" -- "1..*" Materiale : indeholder
+
+@enduml
