@@ -92,6 +92,8 @@ button, .button {
     margin-top: 16px;
     font-size: 16px;
     font-weight: bold;
+    /* Buttons do not inherit the font by themselves either */
+    font-family: inherit;
     text-decoration: none;
     cursor: pointer;
 }
