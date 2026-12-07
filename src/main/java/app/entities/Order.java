@@ -15,7 +15,7 @@ public class Order {
     private double costPrice;
     private double salesPrice;
     private LocalDateTime createdAt;
-    private static final double MARKUP = 1.5; // 50 % markup on top of the cost price
+    public static final double MARKUP = 1.5; // 50 % markup on top of the cost price
 
     // Used when reading an order from the database
     public Order(int orderId, User user, int width, int length, int height,

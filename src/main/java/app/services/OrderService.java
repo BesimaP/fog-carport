@@ -86,9 +86,9 @@ public class OrderService {
         return order;
     }
 
-    // Calculates the parts list and saves it with the cost price.
-    // Uses the connection from placeOrder, so it is part of the same transaction
-    private void createPartsList(Order order, List<Material> materials, Connection connection) throws DatabaseException {
+    // Calculates the parts list and saves it with the cost price. Returns the cost price.
+    // Uses the connection from the service, so it is part of the same transaction
+    private double createPartsList(Order order, List<Material> materials, Connection connection) throws DatabaseException {
         // The shed is optional, so use 0 when there is no shed
         int shedWidth = 0;
         int shedLength = 0;
@@ -109,6 +109,7 @@ public class OrderService {
         double costPrice = calcCostPrice(items);
         orderItemMapper.createOrderItems(order.getOrderId(), items, connection);
         orderMapper.updateCostPrice(order.getOrderId(), costPrice, connection);
+        return costPrice;
     }
 
     // Finds one material in the list by its item number
@@ -163,6 +164,58 @@ public class OrderService {
         orderMapper.updateStatus(orderId, Status.PAID);
     }
 
+    // Saves new measurements and makes a new parts list, cost price and sales price in one transaction.
+    // The tool shed is kept as it is. Only a new request (INQUIRY) can be changed
+    public void updateMeasurements(int orderId, int width, int length, int height) throws DatabaseException {
+        Order existing = orderMapper.getOrderById(orderId);
+        if (existing == null) {
+            throw new DatabaseException("Forespørgslen findes ikke");
+        }
+
+        // The measurements can only be changed before the offer is sent
+        if (existing.getStatus() != Status.INQUIRY) {
+            throw new DatabaseException("Målene kan ikke rettes, når tilbuddet er sendt");
+        }
+
+        // Same limits as the order form and /drawing
+        if (width < 240 || width > 600 || length < 240 || length > 780 || height < 210 || height > 240) {
+            throw new DatabaseException("Vælg mål fra listerne");
+        }
+
+        // The shed rules from the order form must still hold with the new measurements
+        if (existing.getShedWidth() != null) {
+            if (height < 240) {
+                throw new DatabaseException("Med redskabsrum skal højden være mindst 240 cm");
+            }
+            if (existing.getShedWidth() > width || existing.getShedLength() > length) {
+                throw new DatabaseException("Redskabsrummet er større end de nye mål");
+            }
+        }
+
+        // Same order, but with the new measurements
+        Order updated = new Order(orderId, existing.getUser(), width, length, height,
+                existing.getShedWidth(), existing.getShedLength(), existing.getComment(),
+                existing.getStatus(), 0, 0, existing.getCreatedAt());
+
+        List<Material> materials = materialMapper.getAllMaterials();
+
+        try (Connection connection = connectionPool.getConnection()) {
+            try {
+                connection.setAutoCommit(false);
+                orderMapper.updateMeasurements(updated, connection);
+                orderItemMapper.deleteOrderItems(orderId, connection);
+                double costPrice = createPartsList(updated, materials, connection);
+                orderMapper.updateSalesPrice(orderId, Math.round(costPrice * Order.MARKUP), connection);
+                connection.commit();
+            } catch (DatabaseException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Målene kunne ikke gemmes", e.getMessage());
+        }
+    }
+
     // Posts, beams and rafters
     private void addFrame(List<OrderItem> items, CarportCalculator calculator, List<Material> materials)
             throws DatabaseException {
@@ -214,5 +267,7 @@ public class OrderService {
                     "Tagplader monteres på spær"));
         }
     }
+
+
 
 }

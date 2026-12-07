@@ -75,7 +75,7 @@
                         </div>
 
                         <button type="submit" th:if="${order.status.name() == 'INQUIRY'}">Send tilbud</button>
-                        <a class="button" href="#">Ret mål</a>
+                        <a class="button" th:href="@{/admin/orders/{id}/edit(id=${order.orderId})}">Ret mål</a>
                     </form>
                 </div>
 

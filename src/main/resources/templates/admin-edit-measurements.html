@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="da" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout.html :: head('Ret mål')}"></head>
+<body>
+
+<header th:replace="~{fragments/layout.html :: header}"></header>
+
+
+<main>
+    <h1 class="details-title" th:text="'Forespørgsel ' + ${order.orderId}"></h1>
+    <span class="status-badge" th:classappend="'status-' + ${order.status}" th:text="${order.status.displayName}"></span>
+    <p th:text="${order.user.name} + ' · ' + ${order.user.phoneNumber}"></p>
+
+    <!-- If the offer is sent or paid, the fields are locked and there is no Gem button -->
+    <form class="card" method="post" th:action="@{/admin/orders/{id}/measurements(id=${order.orderId})}"
+          th:with="locked=${order.status.name() != 'INQUIRY'}">
+        <h2 th:text="${locked} ? 'Mål' : 'Ret mål'"></h2>
+        <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
+
+        <div class="fields">
+            <label>Bredde
+                <select name="width" th:disabled="${locked}">
+                    <option th:each="w : ${widths}" th:value="${w}" th:selected="${w == selectedWidth}" th:text="${w} + ' cm'"></option>
+                </select>
+            </label>
+            <label>Længde
+                <select name="length" th:disabled="${locked}">
+                    <option th:each="l : ${lengths}" th:value="${l}" th:selected="${l == selectedLength}" th:text="${l} + ' cm'"></option>
+                </select>
+            </label>
+            <label>Højde
+                <select name="height" th:disabled="${locked}">
+                    <option th:each="h : ${heights}" th:value="${h}" th:selected="${h == selectedHeight}" th:text="${h} + ' cm'"></option>
+                </select>
+            </label>
+        </div>
+
+        <p class="info" th:unless="${locked}">Når du trykker Gem, bliver stykliste, kostpris, salgspris (kostpris × 1,5) og tegning regnet igen ud fra de nye mål. Du kan stadig rette salgsprisen bagefter.</p>
+        <p class="locked" th:if="${order.status.name() == 'OFFER_SENT'}">🔒 Tilbuddet er sendt, så målene kan ikke længere rettes.</p>
+        <p class="locked" th:if="${order.status.name() == 'PAID'}">🔒 Kunden har betalt, så målene kan ikke længere rettes.</p>
+
+        <div th:unless="${locked}">
+            <button type="submit">Gem</button>
+            <a class="button cancel" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Annuller</a>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout.html :: footer}"></footer>
+
+</body>
+</html>

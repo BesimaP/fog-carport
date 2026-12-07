@@ -78,6 +78,19 @@ public class OrderItemMapper {
             throw new DatabaseException("Styklisten kunne ikke hentes.");
         }
     }
+
+    // Deletes the parts list of one order, so a new one can be made. Uses the connection from the service (transaction)
+    public void deleteOrderItems(int orderId, Connection connection) throws DatabaseException {
+        String query = "DELETE FROM order_item WHERE order_id = ?";
+        try(PreparedStatement stmt = connection.prepareStatement(query)){
+            stmt.setInt(1, orderId);
+            stmt.executeUpdate();
+        } catch (SQLException e) {
+            logger.error("Styklisten kunne ikke slettes", e);
+            throw new DatabaseException("Styklisten kunne ikke slettes.");
+        }
+    }
+
         }
 
 
