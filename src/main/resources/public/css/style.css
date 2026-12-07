@@ -14,7 +14,7 @@
 
 body {
     margin: 0;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: Inter, Helvetica, Arial, sans-serif;
     color: var(--text);
     background: var(--light-grey);
     min-height: 100vh;
@@ -316,4 +316,106 @@ footer a {
     border: 1px solid #2e7d32;
     border-radius: 4px;
     padding: 12px;
+}
+
+
+/* ===== Shared table (admin list, Mine ordrer and parts lists) ===== */
+/* Table – overrides the general table rules */
+.card-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+    border: 1px solid #e3e8ee;
+    border-radius: 10px;
+    overflow: hidden;
+    font-size: 14px;
+}
+
+.card-table th,
+.card-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0f3;
+    color: #1d2733;
+}
+
+.card-table th {
+    background: #f4f6f8;
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.card-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.card-table th:nth-child(5),
+.card-table td:nth-child(5) {
+    text-align: center;
+}
+
+.card-table td:last-child {
+    text-align: right;
+}
+
+.card-table td[colspan] {
+    text-align: center;
+    color: #6b7685;
+    padding: 24px;
+}
+
+.card-table a {
+    color: #1a5fb4;
+}
+
+/* Mobile: each row is shown as a card */
+@media (max-width: 600px) {
+    .card-table thead {
+        display: none;
+    }
+
+    .card-table,
+    .card-table tbody,
+    .card-table tr,
+    .card-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .card-table {
+        border: none;
+        background: none;
+    }
+
+    .card-table tr {
+        background: #fff;
+        border: 1px solid #e3e8ee;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        padding: 8px 0;
+    }
+
+    .card-table td,
+    .card-table td:nth-child(5),
+    .card-table td:last-child {
+        display: flex;
+        justify-content: space-between;
+        text-align: right;
+        border-bottom: none;
+        padding: 6px 16px;
+    }
+
+    .card-table td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7685;
+    }
+
+    .card-table td[colspan]::before {
+        content: none;
+    }
 }
