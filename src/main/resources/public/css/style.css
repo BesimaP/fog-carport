@@ -205,11 +205,15 @@ footer a {
 
 }
 
-/* ===== Hero (the big blue bar at the top of the page) ===== */
-.hero h1,
-.hero h3 {
-    color: white;
+/* Page title at the top of main (only used on the front page) */
+.page-title {
     margin: 0;
+    font-size: 28px;
+}
+
+/* Grey text under the page title */
+.page-subtitle {
+    margin: 4px 0 24px;
 }
 
 .order-layout{

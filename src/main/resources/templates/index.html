@@ -5,15 +5,12 @@
 
 <header th:replace="~{fragments/layout.html :: header}"></header>
 
-<header class="hero">
-    <div>
-        <h1>Byg din egen carport</h1>
-        <h3>Vælg dine mål. En sælger kontakter dig med et tilbud og en tegning.</h3>
-
-    </div>
-</header>
-
 <main>
+
+    <!-- Page title, placed inside main like on the admin pages -->
+    <h1 class="page-title">Byg din egen carport</h1>
+    <p class="page-subtitle hint">Vælg dine mål. En sælger kontakter dig med et tilbud og en tegning.</p>
+
     <!-- Order form: build your own carport -->
     <div class="order-layout">
         <form id="carportForm" class="card" action="/order" method="post">
