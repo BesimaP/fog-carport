@@ -12,7 +12,7 @@
 
         <!--Filtering section-->
         <div class="requests-header">
-            <h3 class="requests-title">Forespørgsler</h3>
+            <h1 class="requests-title">Forespørgsler</h1>
             <div class="filter-group">
                 <a class="filter" th:href="@{/admin/orders}"
                    th:classappend="${selectedStatus == null} ? 'active'">Alle</a>
@@ -60,7 +60,7 @@
 
                     <!-- Link for request details -->
                     <td class="col-action">
-                        <a class="action-link" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Se</a>
+                        <a class="button" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Se forespørgsel</a>
                     </td>
                 </tr>
 

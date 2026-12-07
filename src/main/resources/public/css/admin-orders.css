@@ -11,9 +11,7 @@
 
 .requests-title {
     margin: 0;
-    font-size: 24px;
     font-weight: 700;
-    color: #1d2733;
 }
 
 .filter-group {
@@ -65,9 +63,7 @@
 /* "Forespørgsel 1042" – big and bold */
 .details-title {
     margin: 0;
-    font-size: 32px;
     font-weight: 700;
-    color: #1d2733;
 }
 
 /* "· Mette Jensen · 12 34 56 78" – grey and normal weight */

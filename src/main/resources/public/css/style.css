@@ -138,11 +138,12 @@ footer {
     background: var(--fog-blue);
     color: white;
     text-align: center;
-    padding: 16px;
+    padding: 16px 0;
 }
 
 .footer-info {
-    max-width: 1100px;
+    max-width: 1280px;
+    padding: 0 32px;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -195,6 +196,7 @@ footer a {
     display: grid;
     grid-template-columns:1.2fr 1fr;
     gap: 24px;
+    align-items: start;
 }
 
 .card{
@@ -368,6 +370,9 @@ footer a {
 
 .card-table a {
     color: #1a5fb4;
+}
+.card-table a.button {
+    color: var(--fog-blue);
 }
 
 /* Mobile: each row is shown as a card */
