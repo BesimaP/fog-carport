@@ -2,11 +2,16 @@ package app.persistence;
 
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.sql.*;
 
 public class UserMapper {
 
     private final ConnectionPool connectionPool;
+    private static final Logger logger =
+            LoggerFactory.getLogger(UserMapper.class);
 
     // The connection pool is given from outside (dependency injection)
     public UserMapper(ConnectionPool connectionPool) {
@@ -29,7 +34,8 @@ public class UserMapper {
             user.setUserId(id);
 
         } catch (SQLException e) {
-            throw new DatabaseException("Kunne ikke oprette bruger", e.getMessage());
+            logger.error("Kunne ikke oprette bruger", e);
+            throw new DatabaseException("Kunne ikke oprette bruger");
         }
         return user;
     }
@@ -48,7 +54,8 @@ public class UserMapper {
             }
 
         } catch (SQLException e) {
-            throw new DatabaseException("Kunne ikke finde bruger", e.getMessage());
+            logger.error("Kunne ikke finde en bruger", e);
+            throw new DatabaseException("Kunne ikke finde bruger");
         }
         return user;
     }
