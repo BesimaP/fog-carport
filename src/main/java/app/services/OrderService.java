@@ -165,14 +165,21 @@ public class OrderService {
     }
 
     // Saves new measurements and makes a new parts list, cost price and sales price in one transaction.
-    // The tool shed is kept as it is. A paid order cannot be changed
+    // The tool shed is kept as it is. Only a new request (INQUIRY) can be changed
     public void updateMeasurements(int orderId, int width, int length, int height) throws DatabaseException {
         Order existing = orderMapper.getOrderById(orderId);
         if (existing == null) {
             throw new DatabaseException("Forespørgslen findes ikke");
         }
-        if (existing.getStatus() == Status.PAID) {
-            throw new DatabaseException("Målene kan ikke rettes, når ordren er betalt");
+
+        // The measurements can only be changed before the offer is sent
+        if (existing.getStatus() != Status.INQUIRY) {
+            throw new DatabaseException("Målene kan ikke rettes, når tilbuddet er sendt");
+        }
+
+        // Same limits as the order form and /drawing
+        if (width < 240 || width > 600 || length < 240 || length > 780 || height < 210 || height > 240) {
+            throw new DatabaseException("Vælg mål fra listerne");
         }
 
         // The shed rules from the order form must still hold with the new measurements
@@ -200,7 +207,7 @@ public class OrderService {
                 double costPrice = createPartsList(updated, materials, connection);
                 orderMapper.updateSalesPrice(orderId, Math.round(costPrice * Order.MARKUP), connection);
                 connection.commit();
-            } catch (DatabaseException e) {
+            } catch (DatabaseException | RuntimeException e) {
                 connection.rollback();
                 throw e;
             }
