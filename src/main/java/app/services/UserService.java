@@ -5,6 +5,8 @@ import app.exceptions.DatabaseException;
 import app.persistence.ConnectionPool;
 import app.persistence.UserMapper;
 import org.mindrot.jbcrypt.BCrypt;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -13,6 +15,8 @@ public class UserService {
 
     private final ConnectionPool connectionPool;
     private final UserMapper userMapper;
+    private static final Logger logger =
+            LoggerFactory.getLogger(UserService.class);
 
     // The connection pool and mapper are given from outside (dependency injection)
     public UserService(ConnectionPool connectionPool, UserMapper userMapper) {
@@ -30,7 +34,8 @@ public class UserService {
             }
             return user;
         } catch (SQLException e) {
-            throw new DatabaseException("Kunne ikke logge ind", e.getMessage());
+            logger.error("Kunne ikke logge ind", e);
+            throw new DatabaseException("Kunne ikke logge ind");
         }
 
     }
