@@ -1,9 +1,10 @@
 -- Fog Carport: database
--- Lavet ud fra ERD'en "den vi bruger" (Feyzullahs version)
--- Køres i pgAdmin på databasen carport
--- Kør scriptet to gange:
---   1) med SET search_path TO public;  (den rigtige database)
---   2) med SET search_path TO test;    (test-databasen til integrationstest)
+-- Made from our ERD
+-- Run in pgAdmin on the database carport
+-- Run the script two times:
+--   1) with SET search_path TO public;  (the real database)
+--   2) with SET search_path TO test;    (the test database for integration tests)
+-- WARNING: the script starts with DROP TABLE, so only run it once on the deployed database
 
 CREATE SCHEMA IF NOT EXISTS test;
 

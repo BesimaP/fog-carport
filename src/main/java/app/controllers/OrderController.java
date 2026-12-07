@@ -251,10 +251,10 @@ public class OrderController {
             ctx.attribute("selectedHeight", Integer.parseInt(ctx.formParam("height")));
         }
         ctx.attribute("hasShed", ctx.formParam("hasShed") != null);
-        if(!ctx.formParam("shedWidth").isEmpty()) {
+        if (!ctx.formParam("shedWidth").isEmpty()) {
             ctx.attribute("selectedShedWidth", Integer.parseInt(ctx.formParam("shedWidth")));
         }
-        if(!ctx.formParam("shedLength").isEmpty()){
+        if (!ctx.formParam("shedLength").isEmpty()) {
             ctx.attribute("selectedShedLength", Integer.parseInt(ctx.formParam("shedLength")));
         }
         ctx.attribute("name", ctx.formParam("name"));

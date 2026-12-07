@@ -9,7 +9,7 @@ public class OrderItem {
     private String description;
 
     // Used by the calculator (the database creates itemId, orderId is given when saved)
-    public OrderItem(Material material, int length, int quantity, String description){
+    public OrderItem(Material material, int length, int quantity, String description) {
         this.material = material;
         this.length = length;
         this.quantity = quantity;

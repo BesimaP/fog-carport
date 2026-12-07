@@ -13,10 +13,10 @@ public class UserMapper {
         this.connectionPool = connectionPool;
     }
 
-    // Saves a new order using the given connection (so it can be part of a transaction)
+    // Saves a new user using the given connection (so it can be part of a transaction)
     public User createUser(User user, Connection connection) throws DatabaseException {
         String sql = "INSERT INTO users (name, email, phone_number, address, password_hash) VALUES (?, ?, ?, ?, ?)";
-        try(PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)){
+        try (PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getName());
             ps.setString(2, user.getEmail());
             ps.setString(3, user.getPhoneNumber());
@@ -39,15 +39,15 @@ public class UserMapper {
         String sql = "SELECT * FROM users WHERE email = ?";
         User user = null;
 
-        try(PreparedStatement ps = connection.prepareStatement(sql)){
+        try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, email);
             ResultSet rs = ps.executeQuery();
 
-            if(rs.next()){
+            if (rs.next()) {
                 user = new User(rs.getInt("user_id"), rs.getString("name"),rs.getString("email"),rs.getString("phone_number"),rs.getString("address"),rs.getString("password_hash"), rs.getBoolean("is_admin"));
             }
 
-        } catch (SQLException e){
+        } catch (SQLException e) {
             throw new DatabaseException("Kunne ikke finde bruger", e.getMessage());
         }
         return user;

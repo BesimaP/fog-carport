@@ -37,7 +37,7 @@ public class CarportSvg {
     // CP01 p. 10: 5,30 m between the outer sides of the posts at 6,00 m width
     // -> posts and beams sit 35 cm in from each side
     // Draws the two beams along the sides of the carport
-    private void addBeams(){
+    private void addBeams() {
         svg.addRectangle(0, 35, 4.5, length, "fill:#bbb; stroke:black");
         svg.addRectangle(0, width - 35 - 4.5, 4.5, length, "fill:#bbb; stroke:black");
     }
@@ -48,7 +48,7 @@ public class CarportSvg {
     }
 
     // Draws the rafters evenly along the length, as many as the calculator says (about 55 cm apart, CP01)
-    private void addRafters(){
+    private void addRafters() {
         int rafters = calculator.getRafterCount();
         double distance = getRafterDistance();
 
@@ -64,7 +64,7 @@ public class CarportSvg {
     }
 
     // Draws the posts on both beams, evenly spaced between the front and back overhang
-    private void addPosts(){
+    private void addPosts() {
         int spaces = getPostSpaces();
         double distance = (double) (length - CarportCalculator.FRONT_OVERHANG - CarportCalculator.BACK_OVERHANG) / spaces;
 

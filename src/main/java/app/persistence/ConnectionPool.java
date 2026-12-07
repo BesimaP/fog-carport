@@ -24,12 +24,11 @@ public class ConnectionPool
     {
     }
 
-public static ConnectionPool getInstance()
-{
-    getInstance(null, null, null, null);
-    return instance;
-}
-
+    public static ConnectionPool getInstance()
+    {
+        getInstance(null, null, null, null);
+        return instance;
+    }
 
     /***
      * Getting a singleton instance of a Hikari Connection Pool with specific credentials

@@ -17,13 +17,13 @@ import java.util.List;
 public class AdminController {
     private final OrderService orderService;
 
-    // Administrator sees all requests and these requests were made in orderservice
-    public AdminController(OrderService orderService){
+    // The service is given from outside (constructor injection), like in the other controllers
+    public AdminController(OrderService orderService) {
         this.orderService = orderService;
     }
 
     // Registers the routes this controller handles
-    public void addRoutes(JavalinConfig app){
+    public void addRoutes(JavalinConfig app) {
         app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
         app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
         app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
@@ -56,11 +56,11 @@ public class AdminController {
             return;
         }
 
-        // Depending on the status, requests are received or all requests are shown.
+        // Shows all orders, or only the orders with the chosen status
         try {
             String statusParam = ctx.queryParam("status");
             Status status = null;
-            if (statusParam != null){
+            if (statusParam != null) {
                 status = Status.valueOf(statusParam);
             }
             List<OrderDto> orders = orderService.getOrders(status);
@@ -72,7 +72,7 @@ public class AdminController {
             ctx.render("admin-orders");
         } catch (IllegalArgumentException e) {
             ctx.redirect("/admin/orders");
-        } catch (DatabaseException e){
+        } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("admin-orders");
         }
@@ -111,7 +111,7 @@ public class AdminController {
     }
 
     // Saves the sales price and sends the offer (status -> OFFER_SENT)
-    private void sendOffer (Context ctx) {
+    private void sendOffer(Context ctx) {
         // Only logged-in admins may use this page
         if (!isAdmin(ctx)) {
             return;
@@ -122,7 +122,7 @@ public class AdminController {
             String salesPriceParam = ctx.formParam("salesPrice");
 
             // The price field must not be empty
-            if (salesPriceParam == null|| salesPriceParam.isBlank()){
+            if (salesPriceParam == null || salesPriceParam.isBlank()) {
                 showPriceError(ctx, orderId, "Skriv en salgspris");
                 return;
             }
@@ -130,7 +130,7 @@ public class AdminController {
             double salesPrice = Double.parseDouble(salesPriceParam);
 
             // The price must be a positive number
-            if(salesPrice <= 0){
+            if (salesPrice <= 0) {
                 showPriceError(ctx, orderId, "Salgsprisen skal være større end 0");
                 return;
             }
@@ -138,9 +138,9 @@ public class AdminController {
             orderService.sendOffer(orderId, salesPrice);
             ctx.redirect("/admin/orders/" + orderId);
 
-        } catch (NumberFormatException e){
+        } catch (NumberFormatException e) {
             ctx.redirect("/admin/orders");
-        } catch (DatabaseException e){
+        } catch (DatabaseException e) {
             ctx.attribute("errorMessage", e.getMessage());
             ctx.render("error");
         }
@@ -150,7 +150,7 @@ public class AdminController {
     // Shows the details page again with an error message in the price box
     private void showPriceError(Context ctx, int orderId, String message) throws DatabaseException {
         Order order = orderService.getOrderById(orderId);
-        if (order == null){
+        if (order == null) {
             ctx.redirect("/admin/orders");
             return;
         }

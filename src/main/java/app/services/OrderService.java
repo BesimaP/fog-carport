@@ -76,7 +76,7 @@ public class OrderService {
         return orderMapper.getOrdersByStatus(status);
     }
 
-    // It gets the request numbers from the database
+    // Counts the new requests (status INQUIRY) for the "Nye" tab
     public int countNewOrders() throws DatabaseException {
         return orderMapper.getOrdersByStatus(Status.INQUIRY).size();
     }

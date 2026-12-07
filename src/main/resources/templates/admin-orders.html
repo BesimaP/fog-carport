@@ -10,7 +10,7 @@
 
     <div class="requests-page">
 
-        <!--Filtering section-->
+        <!-- Filter buttons for the status -->
         <div class="requests-header">
             <h1 class="requests-title">Forespørgsler</h1>
             <div class="filter-group">
@@ -65,7 +65,7 @@
                 </tr>
 
 
-                <!-- if the screen is blank -->
+                <!-- Shown when there are no orders -->
                 <tr class="table-empty" th:if="${#lists.isEmpty(orders)}">
                     <td colspan="6">Der er ingen forespørgsler.</td>
                 </tr>

@@ -1,8 +1,5 @@
 package persistence;
 
-import app.controllers.AdminController;
-import app.controllers.OrderController;
-import app.controllers.UserController;
 import app.persistence.*;
 import app.services.OrderService;
 import app.services.UserService;
@@ -29,9 +26,6 @@ public class TestDatabase {
     protected static OrderItemMapper orderItemMapper;
     protected static OrderMapper orderMapper;
     protected static UserMapper userMapper;
-    protected static AdminController adminController;
-    protected static OrderController orderController;
-    protected static UserController userController;
     protected static OrderService orderService;
     protected static UserService userService;
 
@@ -43,12 +37,9 @@ public class TestDatabase {
         orderItemMapper = new OrderItemMapper(connectionPool);
         orderMapper = new OrderMapper(connectionPool);
         userMapper = new UserMapper(connectionPool);
-        orderService = new OrderService(connectionPool,  userMapper,  orderMapper,
-                 materialMapper,  orderItemMapper);
-        userService = new UserService( connectionPool,  userMapper);
-        adminController = new AdminController(orderService);
-        orderController = new OrderController(orderService);
-        userController = new UserController(userService);
+        orderService = new OrderService(connectionPool, userMapper, orderMapper,
+                materialMapper, orderItemMapper);
+        userService = new UserService(connectionPool, userMapper);
     }
     @BeforeEach
     void setUp() {

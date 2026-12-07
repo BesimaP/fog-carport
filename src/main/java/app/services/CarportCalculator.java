@@ -64,7 +64,7 @@ public class CarportCalculator {
     }
 
     // Posts count
-    public int getTotalPosts(){
+    public int getTotalPosts() {
         int numberOfPosts = getPostsPerSide() * 2;
 
         if (hasShed()) {
