@@ -77,6 +77,8 @@ input, select, textarea {
     border: 1px solid var(--border);
     border-radius: 4px;
     font-size: 16px;
+    /* Form fields do not inherit the font by themselves, so we tell them to use Inter */
+    font-family: inherit;
 }
 
 /* ===== Buttons ===== */
@@ -308,6 +310,15 @@ footer a {
     .order-layout,
     .form-row {
         grid-template-columns: 1fr;
+    }
+
+    /* Keep the shed checkbox and its text on one line, and put the hint below */
+    .checkbox-label {
+        display: inline;
+    }
+
+    .checkbox-label .hint {
+        display: block;
     }
 }
 
