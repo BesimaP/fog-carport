@@ -1,0 +1,65 @@
+@startuml erd
+title ERD – Fog Carport
+
+hide circle
+hide methods
+skinparam linetype ortho
+
+entity users {
+  * user_id : serial <<PK>>
+  --
+  * name : varchar(100)
+  * email : varchar(100) <<unique>>
+  * phone_number : varchar(20)
+  * address : varchar(200)
+  * password_hash : varchar(100)
+  * is_admin : boolean
+}
+
+entity status {
+  * status_id : serial <<PK>>
+  --
+  * name : varchar(30) <<unique>>
+}
+
+entity orders {
+  * order_id : serial <<PK>>
+  --
+  * user_id : int <<FK>>
+  * status_id : int <<FK>>
+  * width : int
+  * length : int
+  * height : int
+  shed_width : int
+  shed_length : int
+  comment : text
+  cost_price : numeric(10,2)
+  sales_price : numeric(10,2)
+  * created_at : timestamp
+}
+
+entity order_item {
+  * item_id : serial <<PK>>
+  --
+  * order_id : int <<FK>>
+  * material_id : int <<FK>>
+  length : int
+  * quantity : int
+  description : varchar(200)
+}
+
+entity material {
+  * material_id : serial <<PK>>
+  --
+  * item_number : varchar(20) <<unique>>
+  * name : varchar(100)
+  * unit : varchar(10)
+  * price : numeric(10,2)
+}
+
+users ||--o{ orders
+status ||--o{ orders
+orders ||--o{ order_item
+material ||--o{ order_item
+
+@enduml

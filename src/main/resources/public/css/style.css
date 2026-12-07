@@ -102,6 +102,22 @@ button:hover, .button:hover {
     filter: brightness(0.95);
 }
 
+/* Quiet button for row actions in tables (yellow is kept for the main actions) */
+.button-secondary {
+    background: #fff;
+    color: var(--fog-blue);
+    border: 1px solid var(--fog-blue);
+    padding: 6px 14px;
+    margin-top: 0;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.button-secondary:hover {
+    background: #eef3f9;
+    filter: none;
+}
+
 /* ===== Tables (order lists, bill of materials) ===== */
 table {
     width: 100%;
