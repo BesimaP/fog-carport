@@ -285,6 +285,9 @@ public class OrderService {
         }
     }
 
-
-
+    // Creates the top-view drawing of the carport for an order (used by the seller and the customer)
+    public String createDrawing(Order order) {
+        return new CarportSvg(order.getWidth(), order.getLength(),
+                order.getShedWidth(), order.getShedLength()).toString();
+    }
 }

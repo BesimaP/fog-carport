@@ -11,7 +11,7 @@
     <span class="status-badge" th:classappend="'status-' + ${order.status}" th:text="${order.status.displayName}"></span>
     <p th:text="${order.user.name} + ' · ' + ${order.user.phoneNumber}"></p>
 
-    <!-- If the offer is sent or paid, the fields are locked and there is no Gem button -->
+    <!-- If the offer is sent or paid, the fields are locked and only the back button is shown -->
     <form class="card" method="post" th:action="@{/admin/orders/{id}/measurements(id=${order.orderId})}"
           th:with="locked=${order.status.name() != 'INQUIRY'}">
         <h2 th:text="${locked} ? 'Mål' : 'Ret mål'"></h2>
@@ -39,9 +39,10 @@
         <p class="locked" th:if="${order.status.name() == 'OFFER_SENT'}">🔒 Tilbuddet er sendt, så målene kan ikke længere rettes.</p>
         <p class="locked" th:if="${order.status.name() == 'PAID'}">🔒 Kunden har betalt, så målene kan ikke længere rettes.</p>
 
-        <div th:unless="${locked}">
-            <button type="submit">Gem</button>
-            <a class="button cancel" th:href="@{/admin/orders/{id}(id=${order.orderId})}">Annuller</a>
+        <div>
+            <button type="submit" th:unless="${locked}">Gem</button>
+            <a class="button cancel" th:href="@{/admin/orders/{id}(id=${order.orderId})}"
+               th:text="${locked} ? 'Tilbage' : 'Annuller'">Annuller</a>
         </div>
     </form>
 </main>
