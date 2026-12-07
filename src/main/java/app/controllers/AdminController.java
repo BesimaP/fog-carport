@@ -31,20 +31,28 @@ public class AdminController {
         app.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
     }
 
-    // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
-    private void showAdminOrders(@NotNull Context ctx) {
-
-        // Only logged-in admins may see this page
+    // Checks that the user is logged in as admin. Not logged in: sent to login.
+    // Logged in as customer: sees "Du har ikke adgang". Returns false in both cases
+    private boolean isAdmin(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
+        if (user == null) {
             ctx.redirect("/login");
-            return;
+            return false;
         }
-
-        if (!user.isAdmin()){
+        if (!user.isAdmin()) {
             ctx.status(403);
             ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
             ctx.render("error");
+            return false;
+        }
+        return true;
+    }
+
+    // Shows the admin order list. Optional filter: ?status=INQUIRY / OFFER_SENT / PAID
+    private void showAdminOrders(@NotNull Context ctx) {
+
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -73,17 +81,8 @@ public class AdminController {
     // Shows one request with customer details
     private void showAdminOrderDetails(Context ctx) {
 
-        // Only logged-in admins may see this page
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null) {
-            ctx.redirect("/login");
-            return;
-        }
-
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -113,17 +112,8 @@ public class AdminController {
 
     // Saves the sales price and sends the offer (status -> OFFER_SENT)
     private void sendOffer (Context ctx) {
-        // Only logged-in admins may send offers
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -181,16 +171,8 @@ public class AdminController {
 
     // Shows the page where the seller can change the measurements (GET /admin/orders/{id}/edit)
     private void showEditMeasurements(Context ctx) {
-        // Only logged-in admins may see this page
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
@@ -212,16 +194,8 @@ public class AdminController {
 
     // Saves the new measurements and recalculates everything (POST /admin/orders/{id}/measurements)
     private void updateMeasurements(Context ctx) {
-        // Only logged-in admins may change the measurements
-        User user = ctx.sessionAttribute("currentUser");
-        if (user == null){
-            ctx.redirect("/login");
-            return;
-        }
-        if (!user.isAdmin()){
-            ctx.status(403);
-            ctx.attribute("errorMessage", "Du har ikke adgang til denne side");
-            ctx.render("error");
+        // Only logged-in admins may use this page
+        if (!isAdmin(ctx)) {
             return;
         }
 
