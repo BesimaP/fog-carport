@@ -1,0 +1,46 @@
+@startuml as-is-activity
+title AS-IS: Sådan bestiller man carport hos Fog i dag
+
+|Kunde|
+|Webpage|
+|QuickByg (gammelt program)|
+|Sælger|
+|Lager|
+|Kunde|
+start
+:Finder hjemmesiden;
+|Webpage|
+:Viser formular med valgmuligheder;
+|Kunde|
+:Indtaster sine valg;
+|Webpage|
+:Sender mail til sælger;
+|Sælger|
+:Taster oplysninger ind fra mailen;
+|QuickByg (gammelt program)|
+:Beregner liste, priser og tegning;
+|Sælger|
+if (Giver det mening?) then (ja)
+else (nej)
+  :Ringer til kunden;
+endif
+:Ændrer evt. prisen og sender mail;
+|Kunde|
+:Modtager tilbud;
+if (Accepterer tilbud?) then (nej)
+  stop
+else (ja)
+endif
+:Betaler;
+|Sælger|
+:Sender stykliste og byggevejledning til kunden;
+|Kunde|
+:Modtager stykliste og vejledning;
+|Sælger|
+:Taster styklisten ind i M3 (Fogs ERP-system);
+note right: Sker samtidig med, at kunden får styklisten
+|Lager|
+:Plukker varerne efter styklisten;
+stop
+
+@enduml

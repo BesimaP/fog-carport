@@ -1,0 +1,40 @@
+@startuml navigation-diagram
+title Navigationsdiagram – Fog Carport
+
+hide empty description
+skinparam state {
+  BackgroundColor white
+  BorderColor #013d7a
+}
+
+state "Kunde" as Kunde #eef2f8 {
+  state "Forside / Bestil carport\nindex.html" as Index
+  state "Log ind\nlogin.html" as Login
+  state "Mine ordrer\norder.html" as MyOrders
+  state "Tilbud / ordre\norder-details.html" as OrderDetails
+}
+
+state "Sælger (admin)" as Admin #fdf3dc {
+  state "Forespørgsler\nadmin-orders.html" as AdminOrders
+  state "Én forespørgsel\nadmin-order-details.html" as AdminDetails
+  state "Ret mål\nadmin-edit-measurements.html" as EditMeasurements
+}
+
+Index -right-> Login : Log ind (menu)
+Index -down-> MyOrders : Send forespørgsel
+Login -down-> MyOrders : Kunde logget ind
+Login -right-> AdminOrders : Admin logget ind
+MyOrders -down-> OrderDetails : Se tilbud / ordre
+OrderDetails -up-> MyOrders : Tilbage
+OrderDetails --> OrderDetails : Accepter og betal (test)
+AdminOrders -down-> AdminDetails : Se forespørgsel
+AdminDetails -up-> AdminOrders : Send tilbud / tilbage
+AdminDetails -down-> EditMeasurements : Ret mål
+EditMeasurements -up-> AdminDetails : Gem
+
+legend bottom left
+  Menuen er på alle sider. Log ud fører altid tilbage til forsiden.
+  Hvis noget går galt, vises error.html.
+endlegend
+
+@enduml

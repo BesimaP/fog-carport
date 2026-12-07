@@ -1,0 +1,41 @@
+@startuml to-be-activity
+title TO-BE: Sådan bliver det med vores nye system
+
+|Kunde|
+|Webpage (vores system)|
+|Sælger (admin)|
+start
+:Retter priser, tilføjer eller ændrer materialer;
+stop
+
+|Kunde|
+start
+:Vælger mål på bestil-siden;
+:Udfylder kundeoplysninger og sender;
+|Webpage (vores system)|
+:Opretter brugeren, hvis e-mailen er ny, gemmer forespørgslen og beregner stykliste, pris og tegning;
+|Sælger (admin)|
+:Logger ind og ser listen over forespørgsler;
+:Taler evt. med kunden, justerer og sender tilbud;
+|Webpage (vores system)|
+:Sender mail: "Dit tilbud er klar";
+|Kunde|
+:Logger ind og ser tilbud med tegning (uden stykliste);
+if (Accepterer tilbud?) then (nej)
+  stop
+else (ja)
+endif
+:Trykker "Betal";
+|Webpage (vores system)|
+:Markerer ordren som betalt;
+:Frigiver stykliste og byggevejledning og sender mail;
+|Kunde|
+:Ser stykliste og byggevejledning (først nu);
+|Sælger (admin)|
+:Taster styklisten ind i M3 (som i dag);
+note right: Sker samtidig med, at kunden får styklisten
+|Lager|
+:Plukker varerne efter styklisten;
+stop
+
+@enduml
