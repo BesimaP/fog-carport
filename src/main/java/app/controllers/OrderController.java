@@ -4,6 +4,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.services.CarportCalculator;
 import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
@@ -34,26 +35,31 @@ public class OrderController {
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
     private void showOrderForm(Context ctx) {
         List<Integer> widths = new ArrayList<>();
-        for (int width = 240; width <= 600; width += 30) {
+        for (int width = CarportCalculator.MIN_WIDTH; width <= CarportCalculator.MAX_WIDTH; width += CarportCalculator.STEP) {
             widths.add(width);
         }
         List<Integer> lengths = new ArrayList<>();
-        for (int length = 240; length <= 780; length += 30) {
+        for (int length = CarportCalculator.MIN_LENGTH; length <= CarportCalculator.MAX_LENGTH; length += CarportCalculator.STEP) {
             lengths.add(length);
+        }
+        List<Integer> heights = new ArrayList<>();
+        for (int height = CarportCalculator.MIN_HEIGHT; height <= CarportCalculator.MAX_HEIGHT; height += CarportCalculator.HEIGHT_STEP) {
+            heights.add(height);
         }
 
         // Shed: width and depth (the limits must be agreed in the group)
         List<Integer> shedWidths = new ArrayList<>();
-        for (int shedWidth = 150; shedWidth <= 600; shedWidth += 30) {
+        for (int shedWidth = CarportCalculator.MIN_SHED; shedWidth <= CarportCalculator.MAX_WIDTH; shedWidth += CarportCalculator.STEP) {
             shedWidths.add(shedWidth);
         }
         List<Integer> shedLengths = new ArrayList<>();
-        for (int shedLength = 150; shedLength <= 300; shedLength += 30) {
+        for (int shedLength = CarportCalculator.MIN_SHED; shedLength <= CarportCalculator.MAX_SHED_LENGTH; shedLength += CarportCalculator.STEP) {
             shedLengths.add(shedLength);
         }
 
         ctx.attribute("widths", widths);
         ctx.attribute("lengths", lengths);
+        ctx.attribute("heights", heights);
         ctx.attribute("shedWidths", shedWidths);
         ctx.attribute("shedLengths", shedLengths);
         ctx.render("index");
@@ -146,7 +152,7 @@ public class OrderController {
         // Shed rules: only checked if the customer chose a shed
         if (shedWidth != null) {
             String shedError = null;
-            if (height < 240) {
+            if (height < CarportCalculator.MIN_HEIGHT_WITH_SHED) {
                 shedError = "Med redskabsrum skal højden være mindst 240 cm";
             } else if (shedWidth > width) {
                 shedError = "Redskabsrummet må ikke være bredere end carporten";
@@ -312,12 +318,13 @@ public class OrderController {
             }
 
             // Same limits as the order form
-            if (width < 240 || width > 600 || length < 240 || length > 780) {
+            if (width < CarportCalculator.MIN_WIDTH || width > CarportCalculator.MAX_WIDTH
+                    || length < CarportCalculator.MIN_LENGTH || length > CarportCalculator.MAX_LENGTH) {
                 ctx.status(400);
                 return;
             }
-            if (shedWidth != null && (shedWidth < 150 || shedWidth > width
-                    || shedLength < 150 || shedLength > 300 || shedLength > length)) {
+            if (shedWidth != null && (shedWidth < CarportCalculator.MIN_SHED || shedWidth > width
+                    || shedLength < CarportCalculator.MIN_SHED || shedLength > CarportCalculator.MAX_SHED_LENGTH || shedLength > length)) {
                 ctx.status(400);
                 return;
             }

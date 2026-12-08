@@ -11,6 +11,18 @@ public class CarportCalculator {
     public static final int SHORT_PLATE = 360;
     public static final int LONG_PLATE  = 600;
     public static final int PLATE_WIDTH = 100;   // one row of roof plates covers about 100 cm
+    // Limits for the measurements the customer can choose (also used in the dropdowns)
+    public static final int MIN_WIDTH = 240;
+    public static final int MAX_WIDTH = 600;
+    public static final int MIN_LENGTH = 240;
+    public static final int MAX_LENGTH = 780;
+    public static final int MIN_HEIGHT = 210;
+    public static final int MAX_HEIGHT = 240;
+    public static final int STEP = 30;
+    public static final int HEIGHT_STEP = 10;
+    public static final int MIN_SHED = 150;
+    public static final int MAX_SHED_LENGTH = 300;
+    public static final int MIN_HEIGHT_WITH_SHED = 240;
 
     private final int width;
     private final int length;

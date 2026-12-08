@@ -59,14 +59,10 @@
                 </div>
                 <div class="field">
                     <label for="height">Højde</label>
-                    <!-- Only 4 options, so they are written directly in HTML -->
                     <select id="height" name="height"
                             th:classappend="${errorField == 'height'} ? 'field-error'">
                         <option value="">Vælg højde</option>
-                        <option value="210" th:selected="${selectedHeight == 210}">210 cm</option>
-                        <option value="220" th:selected="${selectedHeight == 220}">220 cm</option>
-                        <option value="230" th:selected="${selectedHeight == 230}">230 cm</option>
-                        <option value="240" th:selected="${selectedHeight == 240}">240 cm</option>
+                        <option th:each="h : ${heights}" th:value="${h}" th:selected="${h == selectedHeight}" th:text="${h} + ' cm'">210 cm</option>
                     </select>
                 </div>
             </div>

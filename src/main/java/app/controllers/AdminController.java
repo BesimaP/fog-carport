@@ -5,6 +5,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.services.CarportCalculator;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -230,15 +231,15 @@ public class AdminController {
     // Puts the order, the dropdown lists and the chosen measurements on the edit page
     private void showEditPage(Context ctx, Order order, String errorMessage) {
         List<Integer> widths = new ArrayList<>();
-        for (int width = 240; width <= 600; width += 30) {
+        for (int width = CarportCalculator.MIN_WIDTH; width <= CarportCalculator.MAX_WIDTH; width += CarportCalculator.STEP) {
             widths.add(width);
         }
         List<Integer> lengths = new ArrayList<>();
-        for (int length = 240; length <= 780; length += 30) {
+        for (int length = CarportCalculator.MIN_LENGTH; length <= CarportCalculator.MAX_LENGTH; length += CarportCalculator.STEP) {
             lengths.add(length);
         }
         List<Integer> heights = new ArrayList<>();
-        for (int height = 210; height <= 240; height += 10) {
+        for (int height = CarportCalculator.MIN_HEIGHT; height <= CarportCalculator.MAX_HEIGHT; height += CarportCalculator.HEIGHT_STEP) {
             heights.add(height);
         }
 

@@ -218,16 +218,19 @@ public class OrderService {
     // Used by both placeOrder and updateMeasurements, so the rules are only written one place
     private void checkMeasurements(int width, int length, int height, Integer shedWidth, Integer shedLength)
             throws DatabaseException {
-        if (width < 240 || width > 600 || length < 240 || length > 780 || height < 210 || height > 240) {
+        if (width < CarportCalculator.MIN_WIDTH || width > CarportCalculator.MAX_WIDTH
+                || length < CarportCalculator.MIN_LENGTH || length > CarportCalculator.MAX_LENGTH
+                || height < CarportCalculator.MIN_HEIGHT || height > CarportCalculator.MAX_HEIGHT) {
             throw new DatabaseException("Vælg mål fra listerne");
         }
 
         // The shed is optional, so it is only checked when the customer chose one
         if (shedWidth != null && shedLength != null) {
-            if (shedWidth < 150 || shedLength < 150 || shedLength > 300) {
+            if (shedWidth < CarportCalculator.MIN_SHED || shedLength < CarportCalculator.MIN_SHED
+                    || shedLength > CarportCalculator.MAX_SHED_LENGTH) {
                 throw new DatabaseException("Vælg mål fra listerne");
             }
-            if (height < 240) {
+            if (height < CarportCalculator.MIN_HEIGHT_WITH_SHED) {
                 throw new DatabaseException("Med redskabsrum skal højden være mindst 240 cm");
             }
             if (shedWidth > width) {
