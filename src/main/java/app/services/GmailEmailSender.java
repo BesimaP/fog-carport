@@ -49,19 +49,4 @@ public class GmailEmailSender {
         Transport.send(message);
         logger.info("Email sent successfully to " + to);
     }
-
-    // Main method for testing the mail (delete before PR)
-    public static void main(String[] args) {
-        GmailEmailSender sender = new GmailEmailSender();
-
-        String to = "recipient@example.com";  // Replace with your own email
-        String subject = "Testmail fra Java";
-        String body = "Hej! Dette er en simpel testmail sendt med Java og Jakarta Mail.";
-
-        try {
-            sender.sendPlainTextEmail(to, subject, body);
-        } catch (MessagingException e) {
-            e.printStackTrace();
-        }
-    }
 }
