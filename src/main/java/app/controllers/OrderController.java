@@ -10,6 +10,7 @@ import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import jakarta.mail.MessagingException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -298,6 +299,13 @@ public class OrderController {
                 return;
             }
             orderService.payOrder(orderId);
+            try {
+                orderService.sendPaidMail(order);
+            } catch (MessagingException e) {
+                // The order is paid, only the mail failed
+            } catch (IllegalStateException e) {
+                // Mail is not set up (no environment variables), the order is still paid
+            }
             ctx.redirect("/my-orders/" + orderId);
         } catch (NumberFormatException e) {
             ctx.redirect("/my-orders");

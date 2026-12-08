@@ -4,6 +4,7 @@ import app.entities.*;
 import app.exceptions.DatabaseException;
 import app.exceptions.WrongLoginException;
 import app.persistence.*;
+import jakarta.mail.MessagingException;
 import org.mindrot.jbcrypt.BCrypt;
 import app.dto.OrderDto;
 import org.slf4j.Logger;
@@ -165,6 +166,12 @@ public class OrderService {
         orderMapper.updateSalesPriceAndStatus(orderId, salesPrice, Status.OFFER_SENT);
     }
 
+    // Sends a mail to the customer when the offer is ready
+    public void sendOfferMail(Order order) throws MessagingException {
+        GmailEmailSender sender = new GmailEmailSender();
+        sender.sendPlainTextEmail(order.getUser().getEmail(), "Dit tilbud er klar", "Dit tilbud er klar. Se det under Mine ordrer: http://localhost:7070/my-orders");
+    }
+
     // Sets the order to "Betalt" if the offer has been sent
     public void payOrder(int orderId) throws DatabaseException {
         Order order = orderMapper.getOrderById(orderId);
@@ -172,6 +179,13 @@ public class OrderService {
             throw new DatabaseException("Ordren kan kun betales, når du har fået et tilbud");
         }
         orderMapper.updateStatus(orderId, Status.PAID);
+    }
+
+    // Sends a mail to the customer when the order is paid
+    public void sendPaidMail(Order order) throws MessagingException {
+        GmailEmailSender sender = new GmailEmailSender();
+        sender.sendPlainTextEmail(order.getUser().getEmail(), "Tak for din betaling", "Din ordre er betalt. Nu kan du se styklisten under Mine ordrer: http://localhost:7070/my-orders");
+
     }
 
     // Saves new measurements and makes a new parts list, cost price and sales price in one transaction.

@@ -9,6 +9,7 @@ import app.services.CarportCalculator;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
+import jakarta.mail.MessagingException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -100,6 +101,7 @@ public class AdminController {
             ctx.attribute("marginPercent", order.getMarginPercent());
             ctx.attribute("orderItems", orderService.getOrderItems(orderId));
             ctx.attribute("svgTop", orderService.createDrawing(order));
+            ctx.attribute("mailError", ctx.consumeSessionAttribute("mailError"));
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
@@ -136,7 +138,18 @@ public class AdminController {
             }
 
             orderService.sendOffer(orderId, salesPrice);
+            Order order = orderService.getOrderById(orderId);
+            try {
+                orderService.sendOfferMail(order);
+            } catch (MessagingException e) {
+                // The offer is saved, only the mail failed
+                ctx.sessionAttribute("mailError", "Tilbuddet er sendt, men mailen til kunden kunne ikke sendes");
+            } catch (IllegalStateException e) {
+                // Mail is not set up (no environment variables), the offer is still saved
+                ctx.sessionAttribute("mailError", "Tilbuddet er sendt, men mailen til kunden kunne ikke sendes");
+            }
             ctx.redirect("/admin/orders/" + orderId);
+
 
         } catch (NumberFormatException e) {
             ctx.redirect("/admin/orders");
