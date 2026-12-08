@@ -112,6 +112,23 @@ public class OrderMapper {
         return new OrderDto(orderId, customerName, width, length, status, createdAt);
     }
 
+    // Converts one database row into an Order with the given customer
+    private Order toOrder(ResultSet rs, User user) throws SQLException {
+        return new Order(
+                rs.getInt("order_id"),
+                user,
+                rs.getInt("width"),
+                rs.getInt("length"),
+                rs.getInt("height"),
+                rs.getObject("shed_width", Integer.class),
+                rs.getObject("shed_length", Integer.class),
+                rs.getString("comment"),
+                Status.fromId(rs.getInt("status_id")),
+                rs.getDouble("cost_price"),
+                rs.getDouble("sales_price"),
+                rs.getTimestamp("created_at").toLocalDateTime());
+    }
+
     // Retrieves one order with its customer, or null if it does not exist
     public Order getOrderById(int orderId) throws DatabaseException {
         String query = "SELECT orders.*, users.name, users.email, users.phone_number, users.address, users.is_admin " +
@@ -133,20 +150,7 @@ public class OrderMapper {
                         rs.getString("address"),
                         null,                         // the password is not needed here
                         rs.getBoolean("is_admin"));
-
-                return new Order(
-                        rs.getInt("order_id"),
-                        user,
-                        rs.getInt("width"),
-                        rs.getInt("length"),
-                        rs.getInt("height"),
-                        rs.getObject("shed_width", Integer.class),
-                        rs.getObject("shed_length", Integer.class),
-                        rs.getString("comment"),
-                        Status.fromId(rs.getInt("status_id")),
-                        rs.getDouble("cost_price"),
-                        rs.getDouble("sales_price"),
-                        rs.getTimestamp("created_at").toLocalDateTime());
+                return toOrder(rs, user);
             }
             return null;
 
@@ -167,20 +171,7 @@ public class OrderMapper {
             stmt.setInt(1, user.getUserId());
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
-                Order order = new Order(
-                        rs.getInt("order_id"),
-                        user,
-                        rs.getInt("width"),
-                        rs.getInt("length"),
-                        rs.getInt("height"),
-                        rs.getObject("shed_width", Integer.class),
-                        rs.getObject("shed_length", Integer.class),
-                        rs.getString("comment"),
-                        Status.fromId(rs.getInt("status_id")),
-                        rs.getDouble("cost_price"),
-                        rs.getDouble("sales_price"),
-                        rs.getTimestamp("created_at").toLocalDateTime());
-                orders.add(order);
+                orders.add(toOrder(rs, user));
             }
         } catch (SQLException e) {
             logger.error("Kunne ikke hente kundens ordrer", e);
