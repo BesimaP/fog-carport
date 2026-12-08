@@ -4,6 +4,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
 import app.services.CarportCalculator;
 import app.services.CarportSvg;
@@ -298,6 +299,11 @@ public class OrderController {
                 return;
             }
             orderService.payOrder(orderId);
+            try {
+                orderService.sendPaidMail(order);
+            } catch (MailException e) {
+                // The order is paid, only the mail failed (the error is logged in OrderService)
+            }
             ctx.redirect("/my-orders/" + orderId);
         } catch (NumberFormatException e) {
             ctx.redirect("/my-orders");

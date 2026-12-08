@@ -5,6 +5,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.MailException;
 import app.services.CarportCalculator;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
@@ -100,6 +101,7 @@ public class AdminController {
             ctx.attribute("marginPercent", order.getMarginPercent());
             ctx.attribute("orderItems", orderService.getOrderItems(orderId));
             ctx.attribute("svgTop", orderService.createDrawing(order));
+            ctx.attribute("mailError", ctx.consumeSessionAttribute("mailError"));
             ctx.render("admin-order-details");
 
         } catch (NumberFormatException e) {
@@ -136,7 +138,15 @@ public class AdminController {
             }
 
             orderService.sendOffer(orderId, salesPrice);
+            Order order = orderService.getOrderById(orderId);
+            try {
+                orderService.sendOfferMail(order);
+            } catch (MailException e) {
+                // The offer is saved, only the mail failed
+                ctx.sessionAttribute("mailError", "Tilbuddet er sendt, men mailen til kunden kunne ikke sendes");
+            }
             ctx.redirect("/admin/orders/" + orderId);
+
 
         } catch (NumberFormatException e) {
             ctx.redirect("/admin/orders");

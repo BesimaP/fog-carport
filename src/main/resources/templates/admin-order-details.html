@@ -10,6 +10,7 @@
 
         <!-- Shown only if the order exists -->
         <div th:if="${order}">
+            <p class="error" th:if="${mailError}" th:text="${mailError}"></p>
 
             <!-- Line 1: title, name, phone and status badge -->
             <div class="details-row">
