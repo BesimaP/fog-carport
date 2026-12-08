@@ -4,13 +4,13 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
 import app.services.CarportCalculator;
 import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import jakarta.mail.MessagingException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -301,10 +301,8 @@ public class OrderController {
             orderService.payOrder(orderId);
             try {
                 orderService.sendPaidMail(order);
-            } catch (MessagingException e) {
-                // The order is paid, only the mail failed
-            } catch (IllegalStateException e) {
-                // Mail is not set up (no environment variables), the order is still paid
+            } catch (MailException e) {
+                // The order is paid, only the mail failed (the error is logged in OrderService)
             }
             ctx.redirect("/my-orders/" + orderId);
         } catch (NumberFormatException e) {

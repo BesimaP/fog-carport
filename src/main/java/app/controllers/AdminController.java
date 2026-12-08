@@ -5,11 +5,11 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.MailException;
 import app.services.CarportCalculator;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
-import jakarta.mail.MessagingException;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -141,11 +141,8 @@ public class AdminController {
             Order order = orderService.getOrderById(orderId);
             try {
                 orderService.sendOfferMail(order);
-            } catch (MessagingException e) {
+            } catch (MailException e) {
                 // The offer is saved, only the mail failed
-                ctx.sessionAttribute("mailError", "Tilbuddet er sendt, men mailen til kunden kunne ikke sendes");
-            } catch (IllegalStateException e) {
-                // Mail is not set up (no environment variables), the offer is still saved
                 ctx.sessionAttribute("mailError", "Tilbuddet er sendt, men mailen til kunden kunne ikke sendes");
             }
             ctx.redirect("/admin/orders/" + orderId);
