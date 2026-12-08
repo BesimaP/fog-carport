@@ -23,12 +23,12 @@ public class UserController {
     }
 
     // Shows the login page(GET /login)
-    public void showLoginPage(Context ctx) {
+    private void showLoginPage(Context ctx) {
         ctx.render("login");
     }
 
     // Logs the user in (POST /login) and saves the user in the session
-    public void login(Context ctx) {
+    private void login(Context ctx) {
         // Read what the user typed in the form
         String email = ctx.formParam("email");
         String password = ctx.formParam("password");
@@ -54,7 +54,7 @@ public class UserController {
     }
 
     // Logs the user out (GET /logout) by deleting the session
-    public void logout(Context ctx) {
+    private void logout(Context ctx) {
         ctx.req().getSession().invalidate();
         ctx.redirect("/");
     }

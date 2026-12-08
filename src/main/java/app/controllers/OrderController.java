@@ -32,7 +32,7 @@ public class OrderController {
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
-    public void showOrderForm(Context ctx) {
+    private void showOrderForm(Context ctx) {
         List<Integer> widths = new ArrayList<>();
         for (int width = 240; width <= 600; width += 30) {
             widths.add(width);
@@ -61,7 +61,7 @@ public class OrderController {
     }
 
     // Receives the form (POST /order), saves the customer and the order, and shows the confirmation
-    public void createOrder(Context ctx) {
+    private void createOrder(Context ctx) {
 
         // A measurement is empty if the customer did not choose anything ("Vælg ...")
         if (ctx.formParam("width").isEmpty()) {
@@ -184,7 +184,7 @@ public class OrderController {
     }
 
     // Shows the logged in customer's orders (GET /my-orders)
-    public void showMyOrders(Context ctx) {
+    private void showMyOrders(Context ctx) {
         // Only logged in users may see this page, others are sent to login
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
@@ -204,7 +204,7 @@ public class OrderController {
     }
 
     // Shows one of the logged in customer's orders with the drawing (GET /my-orders/{id})
-    public void showOrderDetails(Context ctx) {
+    private void showOrderDetails(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
             ctx.redirect("/login");
@@ -267,7 +267,7 @@ public class OrderController {
     }
 
     // Pays the offer and sets the order to "Betalt" (POST /my-orders/{id}/pay)
-    public void payOrder(Context ctx) {
+    private void payOrder(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
             ctx.redirect("/login");
@@ -299,7 +299,7 @@ public class OrderController {
 
     // Returns only the SVG drawing (GET /drawing). Used by index.js to update the drawing
     // while the customer chooses the measurements
-    public void showDrawing(Context ctx) {
+    private void showDrawing(Context ctx) {
         try {
             int width = Integer.parseInt(ctx.queryParam("width"));
             int length = Integer.parseInt(ctx.queryParam("length"));
