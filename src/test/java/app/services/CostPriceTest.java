@@ -1,4 +1,4 @@
-package services;
+package app.services;
 
 import app.entities.Material;
 import app.entities.OrderItem;

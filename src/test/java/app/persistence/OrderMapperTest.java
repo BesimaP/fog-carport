@@ -1,4 +1,4 @@
-    package persistence;
+    package app.persistence;
 
     import app.dto.OrderDto;
     import app.entities.Order;

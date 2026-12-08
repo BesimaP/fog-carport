@@ -1,4 +1,4 @@
-package persistence;
+package app.persistence;
 
 import app.persistence.*;
 import app.services.OrderService;

@@ -1,4 +1,4 @@
-package persistence;
+package app.persistence;
 
 import app.entities.User;
 import org.junit.jupiter.api.Test;
