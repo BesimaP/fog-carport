@@ -40,7 +40,7 @@ public class OrderItemMapper {
             }
         } catch (SQLException e) {
             logger.error("Styklisten kunne ikke gemmes", e);
-            throw new DatabaseException("Styklisten kunne ikke gemmes.");
+            throw new DatabaseException("Styklisten kunne ikke gemmes");
         }
     }
 
@@ -75,7 +75,7 @@ public class OrderItemMapper {
             return items;
         } catch (SQLException e) {
             logger.error("Styklisten kunne ikke hentes", e);
-            throw new DatabaseException("Styklisten kunne ikke hentes.");
+            throw new DatabaseException("Styklisten kunne ikke hentes");
         }
     }
 
@@ -87,7 +87,7 @@ public class OrderItemMapper {
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Styklisten kunne ikke slettes", e);
-            throw new DatabaseException("Styklisten kunne ikke slettes.");
+            throw new DatabaseException("Styklisten kunne ikke slettes");
         }
     }
 

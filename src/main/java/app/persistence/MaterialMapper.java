@@ -41,7 +41,7 @@ public class MaterialMapper {
             }
         } catch (SQLException e) {
             logger.error("Materialerne kunne ikke hentes", e);
-            throw new DatabaseException("Materialerne kunne ikke hentes.");
+            throw new DatabaseException("Materialerne kunne ikke hentes");
         }
         return materials;
     }

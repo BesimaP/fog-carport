@@ -152,7 +152,7 @@ public class OrderMapper {
 
         } catch (SQLException e) {
             logger.error("Ordredetaljerne kunne ikke hentes", e);
-            throw new DatabaseException("Ordredetaljerne kunne ikke hentes.");
+            throw new DatabaseException("Ordredetaljerne kunne ikke hentes");
         }
     }
 
@@ -201,7 +201,7 @@ public class OrderMapper {
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Salgsprisen kunne ikke gemmes", e);
-            throw new DatabaseException("Salgsprisen kunne ikke gemmes.");
+            throw new DatabaseException("Salgsprisen kunne ikke gemmes");
         }
     }
 
@@ -214,7 +214,7 @@ public class OrderMapper {
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Kostprisen kunne ikke gemmes", e);
-            throw new DatabaseException("Kostprisen kunne ikke gemmes.");
+            throw new DatabaseException("Kostprisen kunne ikke gemmes");
         }
     }
 
@@ -247,7 +247,7 @@ public class OrderMapper {
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Målene kunne ikke gemmes", e);
-            throw new DatabaseException("Målene kunne ikke gemmes.");
+            throw new DatabaseException("Målene kunne ikke gemmes");
         }
     }
 
@@ -260,7 +260,7 @@ public class OrderMapper {
             stmt.executeUpdate();
         } catch (SQLException e) {
             logger.error("Salgsprisen kunne ikke gemmes", e);
-            throw new DatabaseException("Salgsprisen kunne ikke gemmes.");
+            throw new DatabaseException("Salgsprisen kunne ikke gemmes");
         }
     }
 }
