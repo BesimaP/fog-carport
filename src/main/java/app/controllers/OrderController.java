@@ -4,6 +4,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
 import app.services.CarportCalculator;
 import app.services.CarportSvg;
 import app.services.OrderService;
@@ -177,12 +178,15 @@ public class OrderController {
             ctx.sessionAttribute("currentUser", order.getUser());
             ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
             ctx.redirect("/my-orders");
+        } catch (WrongLoginException e) {
+            // Known e-mail with wrong password: mark the password field
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.attribute("errorField", "password");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
             ctx.attribute("errorMessage", e.getMessage());
-            if (e.getMessage().equals("Forkert e-mail eller adgangskode")) {
-                ctx.attribute("errorField", "password");
-            }
             keepFormValues(ctx);
             showOrderForm(ctx);
         }

@@ -2,6 +2,7 @@ package app.services;
 
 import app.entities.*;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
 import app.persistence.*;
 import org.mindrot.jbcrypt.BCrypt;
 import app.dto.OrderDto;
@@ -33,7 +34,7 @@ public class OrderService {
     }
 
     // Saves the user, the order and the parts list in one transaction (all or nothing)
-    public Order placeOrder(Order order, String password) throws DatabaseException {
+    public Order placeOrder(Order order, String password) throws DatabaseException, WrongLoginException {
         // Check the measurements on the server too, so a changed request cannot save wrong sizes
         checkMeasurements(order.getWidth(), order.getLength(), order.getHeight(),
                 order.getShedWidth(), order.getShedLength());
@@ -54,7 +55,7 @@ public class OrderService {
                         if (BCrypt.checkpw(password, existing.getPasswordHash())) {
                             order.setUser(existing);
                         } else {
-                            throw new DatabaseException("Forkert e-mail eller adgangskode");
+                            throw new WrongLoginException();
                         }
                     }
                 }
@@ -63,7 +64,7 @@ public class OrderService {
                 createPartsList(order, materials, connection);
                 connection.commit();
                 return order;
-            } catch (DatabaseException | RuntimeException e) {
+            } catch (DatabaseException | WrongLoginException | RuntimeException e) {
                 connection.rollback();
                 throw e;
             }

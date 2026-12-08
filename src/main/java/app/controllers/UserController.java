@@ -2,6 +2,7 @@ package app.controllers;
 
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
 import app.services.UserService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -45,8 +46,8 @@ public class UserController {
             } else {
                 ctx.redirect("/my-orders");
             }
-        } catch (DatabaseException e) {
-            // Wrong email or password: show the login page again with a message
+        } catch (WrongLoginException | DatabaseException e) {
+            // Wrong login or database error: show the login page again with the message
             ctx.attribute("errorMessage", e.getMessage());
             ctx.attribute("email", email);
             ctx.render("login");

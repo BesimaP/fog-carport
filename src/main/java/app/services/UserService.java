@@ -2,6 +2,7 @@ package app.services;
 
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
 import app.persistence.ConnectionPool;
 import app.persistence.UserMapper;
 import org.mindrot.jbcrypt.BCrypt;
@@ -26,11 +27,11 @@ public class UserService {
 
 
     // Checks email and password. Returns the user if they match
-    public User login(String email, String password) throws DatabaseException {
+    public User login(String email, String password) throws DatabaseException, WrongLoginException {
         try (Connection connection = connectionPool.getConnection()) {
             User user = userMapper.getUserByEmail(email, connection);
             if (user == null || !BCrypt.checkpw(password, user.getPasswordHash())) {
-                throw new DatabaseException("Forkert e-mail eller adgangskode");
+                throw new WrongLoginException();
             }
             return user;
         } catch (SQLException e) {
