@@ -22,12 +22,12 @@ public class AdminController {
     }
 
     // Registers the routes this controller handles
-    public void addRoutes(JavalinConfig app) {
-        app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
-        app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
-        app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
-        app.routes.get("/admin/orders/{id}/edit", ctx -> showEditMeasurements(ctx));
-        app.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
+    public void addRoutes(JavalinConfig config) {
+        config.routes.get("/admin/orders", ctx -> showAdminOrders(ctx));
+        config.routes.get("/admin/orders/{id}", ctx -> showAdminOrderDetails(ctx));
+        config.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
+        config.routes.get("/admin/orders/{id}/edit", ctx -> showEditMeasurements(ctx));
+        config.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
     }
 
     // Checks that the user is logged in as admin. Not logged in: sent to login.
