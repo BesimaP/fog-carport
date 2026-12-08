@@ -35,6 +35,8 @@ public class UserController {
 
         try {
             User user = userService.login(email, password);
+            // The hash is not needed after login, so it is not kept in the session
+            user.setPasswordHash(null);
             // Remember the user while the browser is open
             ctx.sessionAttribute("currentUser", user);
             // Admins go to the request list, customers go to their own orders

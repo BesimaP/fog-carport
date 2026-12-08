@@ -166,6 +166,8 @@ public class OrderController {
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order, password);
+            // The hash is not needed after the order, so it is not kept in the session
+            order.getUser().setPasswordHash(null);
             ctx.sessionAttribute("currentUser", order.getUser());
             ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
             ctx.redirect("/my-orders");
