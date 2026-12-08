@@ -14,7 +14,7 @@
             <!-- Line 1: title, name, phone and status badge -->
             <div class="details-row">
                 <h1 class="details-title">
-                    Forespørgsel <span th:text="${order.orderId}">1042</span>
+                    <span th:text="${order.status.displayName}">Forespørgsel</span> <span th:text="${order.orderId}">1042</span>
                     <span class="details-sub"
                           th:text="'· ' + ${order.user.name} + ' · ' + ${order.user.phoneNumber}">· Mette Jensen · 12 34 56 78</span>
                 </h1>
