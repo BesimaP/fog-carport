@@ -1,11 +1,11 @@
-    package services;
+    package app.services;
 
     import app.entities.Order;
     import app.entities.User;
-    import app.exceptions.DatabaseException;
+    import app.exceptions.WrongLoginException;
     import org.junit.jupiter.api.Test;
     import org.mindrot.jbcrypt.BCrypt;
-    import persistence.TestDatabase;
+    import app.persistence.TestDatabase;
 
     import java.sql.Connection;
 
@@ -43,8 +43,8 @@ public class OrderServiceTest extends TestDatabase {
         Order order = new Order(user, 600, 780, 210, null, null, null);
         try {
             orderService.placeOrder(order, "forkert");
-            fail("Der skulle være kastet en DatabaseException");
-        } catch (DatabaseException e) {
+            fail("Der skulle være kastet en WrongLoginException");
+        } catch (WrongLoginException e) {
             assertEquals("Forkert e-mail eller adgangskode", e.getMessage());
         }
     }

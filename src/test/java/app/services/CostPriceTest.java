@@ -1,4 +1,4 @@
-package services;
+package app.services;
 
 import app.entities.Material;
 import app.entities.OrderItem;
@@ -22,7 +22,7 @@ public class CostPriceTest {
         // calcCostPrice does not use the connection pool or the mappers, so they can be null
         orderService = new OrderService(null, null, null, null, null);
         post = new Material(1, "1001", "97x97 mm trykimp. stolpe", "m", 45.00);
-        plate = new Material(6, "1006", "Plastmo Ecolite blåtonet 600 cm", "stk", 350.00);
+        plate = new Material(6, "1006", "Plastmo Ecolite blåtonet", "stk", 350.00);
     }
 
     @Test

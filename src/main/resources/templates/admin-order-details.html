@@ -14,7 +14,7 @@
             <!-- Line 1: title, name, phone and status badge -->
             <div class="details-row">
                 <h1 class="details-title">
-                    Forespørgsel <span th:text="${order.orderId}">1042</span>
+                    <span th:text="${order.status.displayName}">Forespørgsel</span> <span th:text="${order.orderId}">1042</span>
                     <span class="details-sub"
                           th:text="'· ' + ${order.user.name} + ' · ' + ${order.user.phoneNumber}">· Mette Jensen · 12 34 56 78</span>
                 </h1>
@@ -69,7 +69,7 @@
                         </div>
 
                         <button type="submit" th:if="${order.status.name() == 'INQUIRY'}">Send tilbud</button>
-                        <a class="button" th:href="@{/admin/orders/{id}/edit(id=${order.orderId})}">Ret mål</a>
+                        <a class="button" th:if="${order.status.name() == 'INQUIRY'}" th:href="@{/admin/orders/{id}/edit(id=${order.orderId})}">Ret mål</a>
                     </form>
                 </div>
 

@@ -59,14 +59,10 @@
                 </div>
                 <div class="field">
                     <label for="height">Højde</label>
-                    <!-- Only 4 options, so they are written directly in HTML -->
                     <select id="height" name="height"
                             th:classappend="${errorField == 'height'} ? 'field-error'">
                         <option value="">Vælg højde</option>
-                        <option value="210" th:selected="${selectedHeight == 210}">210 cm</option>
-                        <option value="220" th:selected="${selectedHeight == 220}">220 cm</option>
-                        <option value="230" th:selected="${selectedHeight == 230}">230 cm</option>
-                        <option value="240" th:selected="${selectedHeight == 240}">240 cm</option>
+                        <option th:each="h : ${heights}" th:value="${h}" th:selected="${h == selectedHeight}" th:text="${h} + ' cm'">210 cm</option>
                     </select>
                 </div>
             </div>
@@ -78,7 +74,7 @@
             </label>
             <div class="form-row shed-fields">
                 <div class="field">
-                    <label for="shedWidth">Bredde</label>
+                    <label for="shedWidth">Redskabsrum bredde</label>
                     <select id="shedWidth" name="shedWidth"
                             th:classappend="${errorField == 'shed'} ? 'field-error'">
                         <option value="">Vælg bredde</option>
@@ -89,7 +85,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="shedLength">Dybde</label>
+                    <label for="shedLength">Redskabsrum dybde</label>
                     <select id="shedLength" name="shedLength"
                             th:classappend="${errorField == 'shed'} ? 'field-error'">
                         <option value="">Vælg dybde</option>
@@ -163,7 +159,7 @@
 
             <div class="info-box">
                 <strong>Sådan virker det</strong>
-                <p>Højde: vælg 210–240 cm. Med redskabsrum er min. 240 cm (døren er 210 cm + karm).</p>
+                <p>Højde: vælg 210–240 cm. Med redskabsrum er min. 240 cm.</p>
                 <p>Midterstolper: programmet sætter selv ekstra stolper, hvis carporten er lang.</p>
                 <p>Taget falder 9 cm fra for til bag, så vandet kan løbe af.</p>
             </div>

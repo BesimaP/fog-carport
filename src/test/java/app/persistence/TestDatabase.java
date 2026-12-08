@@ -1,4 +1,4 @@
-package persistence;
+package app.persistence;
 
 import app.persistence.*;
 import app.services.OrderService;
@@ -118,8 +118,8 @@ public class TestDatabase {
                         ('1003', '25x200 mm trykimp. brædt',        'm',   35.00),
                         ('1004', '25x125 mm trykimp. brædt',        'm',   25.00),
                         ('1005', '19x100 mm trykimp. brædt',        'm',   15.00),
-                        ('1006', 'Plastmo Ecolite blåtonet 600 cm', 'stk', 350.00),
-                        ('1007', 'Plastmo Ecolite blåtonet 360 cm', 'stk', 210.00)
+                        ('1006', 'Plastmo Ecolite blåtonet', 'stk', 350.00),
+                        ('1007', 'Plastmo Ecolite blåtonet', 'stk', 210.00)
                     """);
 
             stmt.execute("""

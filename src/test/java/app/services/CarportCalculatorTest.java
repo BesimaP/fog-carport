@@ -1,4 +1,4 @@
-package services;
+package app.services;
 
 import app.services.CarportCalculator;
 import org.junit.jupiter.api.BeforeEach;

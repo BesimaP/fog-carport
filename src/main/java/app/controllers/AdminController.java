@@ -5,6 +5,7 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.services.CarportCalculator;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -22,12 +23,12 @@ public class AdminController {
     }
 
     // Registers the routes this controller handles
-    public void addRoutes(JavalinConfig app) {
-        app.routes.get("/admin/orders", ctx ->  showAdminOrders(ctx));
-        app.routes.get("/admin/orders/{id}", ctx ->  showAdminOrderDetails(ctx));
-        app.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
-        app.routes.get("/admin/orders/{id}/edit", ctx -> showEditMeasurements(ctx));
-        app.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
+    public void addRoutes(JavalinConfig config) {
+        config.routes.get("/admin/orders", ctx -> showAdminOrders(ctx));
+        config.routes.get("/admin/orders/{id}", ctx -> showAdminOrderDetails(ctx));
+        config.routes.post("/admin/orders/{id}/offer", ctx -> sendOffer(ctx));
+        config.routes.get("/admin/orders/{id}/edit", ctx -> showEditMeasurements(ctx));
+        config.routes.post("/admin/orders/{id}/measurements", ctx -> updateMeasurements(ctx));
     }
 
     // Checks that the user is logged in as admin. Not logged in: sent to login.
@@ -230,15 +231,15 @@ public class AdminController {
     // Puts the order, the dropdown lists and the chosen measurements on the edit page
     private void showEditPage(Context ctx, Order order, String errorMessage) {
         List<Integer> widths = new ArrayList<>();
-        for (int width = 240; width <= 600; width += 30) {
+        for (int width = CarportCalculator.MIN_WIDTH; width <= CarportCalculator.MAX_WIDTH; width += CarportCalculator.STEP) {
             widths.add(width);
         }
         List<Integer> lengths = new ArrayList<>();
-        for (int length = 240; length <= 780; length += 30) {
+        for (int length = CarportCalculator.MIN_LENGTH; length <= CarportCalculator.MAX_LENGTH; length += CarportCalculator.STEP) {
             lengths.add(length);
         }
         List<Integer> heights = new ArrayList<>();
-        for (int height = 210; height <= 240; height += 10) {
+        for (int height = CarportCalculator.MIN_HEIGHT; height <= CarportCalculator.MAX_HEIGHT; height += CarportCalculator.HEIGHT_STEP) {
             heights.add(height);
         }
 

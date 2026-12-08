@@ -4,6 +4,8 @@ import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
+import app.services.CarportCalculator;
 import app.services.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
@@ -32,28 +34,33 @@ public class OrderController {
     }
 
     // Shows the order form (GET /) with the lists of measurements for the dropdowns
-    public void showOrderForm(Context ctx) {
+    private void showOrderForm(Context ctx) {
         List<Integer> widths = new ArrayList<>();
-        for (int width = 240; width <= 600; width += 30) {
+        for (int width = CarportCalculator.MIN_WIDTH; width <= CarportCalculator.MAX_WIDTH; width += CarportCalculator.STEP) {
             widths.add(width);
         }
         List<Integer> lengths = new ArrayList<>();
-        for (int length = 240; length <= 780; length += 30) {
+        for (int length = CarportCalculator.MIN_LENGTH; length <= CarportCalculator.MAX_LENGTH; length += CarportCalculator.STEP) {
             lengths.add(length);
+        }
+        List<Integer> heights = new ArrayList<>();
+        for (int height = CarportCalculator.MIN_HEIGHT; height <= CarportCalculator.MAX_HEIGHT; height += CarportCalculator.HEIGHT_STEP) {
+            heights.add(height);
         }
 
         // Shed: width and depth (the limits must be agreed in the group)
         List<Integer> shedWidths = new ArrayList<>();
-        for (int shedWidth = 150; shedWidth <= 600; shedWidth += 30) {
+        for (int shedWidth = CarportCalculator.MIN_SHED; shedWidth <= CarportCalculator.MAX_WIDTH; shedWidth += CarportCalculator.STEP) {
             shedWidths.add(shedWidth);
         }
         List<Integer> shedLengths = new ArrayList<>();
-        for (int shedLength = 150; shedLength <= 300; shedLength += 30) {
+        for (int shedLength = CarportCalculator.MIN_SHED; shedLength <= CarportCalculator.MAX_SHED_LENGTH; shedLength += CarportCalculator.STEP) {
             shedLengths.add(shedLength);
         }
 
         ctx.attribute("widths", widths);
         ctx.attribute("lengths", lengths);
+        ctx.attribute("heights", heights);
         ctx.attribute("shedWidths", shedWidths);
         ctx.attribute("shedLengths", shedLengths);
         ctx.render("index");
@@ -61,7 +68,7 @@ public class OrderController {
     }
 
     // Receives the form (POST /order), saves the customer and the order, and shows the confirmation
-    public void createOrder(Context ctx) {
+    private void createOrder(Context ctx) {
 
         // A measurement is empty if the customer did not choose anything ("Vælg ...")
         if (ctx.formParam("width").isEmpty()) {
@@ -146,7 +153,7 @@ public class OrderController {
         // Shed rules: only checked if the customer chose a shed
         if (shedWidth != null) {
             String shedError = null;
-            if (height < 240) {
+            if (height < CarportCalculator.MIN_HEIGHT_WITH_SHED) {
                 shedError = "Med redskabsrum skal højden være mindst 240 cm";
             } else if (shedWidth > width) {
                 shedError = "Redskabsrummet må ikke være bredere end carporten";
@@ -166,15 +173,20 @@ public class OrderController {
         // Save the customer and the order in the database
         try {
             orderService.placeOrder(order, password);
+            // The hash is not needed after the order, so it is not kept in the session
+            order.getUser().setPasswordHash(null);
             ctx.sessionAttribute("currentUser", order.getUser());
             ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
             ctx.redirect("/my-orders");
+        } catch (WrongLoginException e) {
+            // Known e-mail with wrong password: mark the password field
+            ctx.attribute("errorMessage", e.getMessage());
+            ctx.attribute("errorField", "password");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
         } catch (DatabaseException e) {
             // Show the form again with the message, so the customer only has to fix the error
             ctx.attribute("errorMessage", e.getMessage());
-            if (e.getMessage().equals("Forkert e-mail eller adgangskode")) {
-                ctx.attribute("errorField", "password");
-            }
             keepFormValues(ctx);
             showOrderForm(ctx);
         }
@@ -182,7 +194,7 @@ public class OrderController {
     }
 
     // Shows the logged in customer's orders (GET /my-orders)
-    public void showMyOrders(Context ctx) {
+    private void showMyOrders(Context ctx) {
         // Only logged in users may see this page, others are sent to login
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
@@ -202,7 +214,7 @@ public class OrderController {
     }
 
     // Shows one of the logged in customer's orders with the drawing (GET /my-orders/{id})
-    public void showOrderDetails(Context ctx) {
+    private void showOrderDetails(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
             ctx.redirect("/login");
@@ -265,7 +277,7 @@ public class OrderController {
     }
 
     // Pays the offer and sets the order to "Betalt" (POST /my-orders/{id}/pay)
-    public void payOrder(Context ctx) {
+    private void payOrder(Context ctx) {
         User user = ctx.sessionAttribute("currentUser");
         if (user == null) {
             ctx.redirect("/login");
@@ -297,7 +309,7 @@ public class OrderController {
 
     // Returns only the SVG drawing (GET /drawing). Used by index.js to update the drawing
     // while the customer chooses the measurements
-    public void showDrawing(Context ctx) {
+    private void showDrawing(Context ctx) {
         try {
             int width = Integer.parseInt(ctx.queryParam("width"));
             int length = Integer.parseInt(ctx.queryParam("length"));
@@ -310,12 +322,13 @@ public class OrderController {
             }
 
             // Same limits as the order form
-            if (width < 240 || width > 600 || length < 240 || length > 780) {
+            if (width < CarportCalculator.MIN_WIDTH || width > CarportCalculator.MAX_WIDTH
+                    || length < CarportCalculator.MIN_LENGTH || length > CarportCalculator.MAX_LENGTH) {
                 ctx.status(400);
                 return;
             }
-            if (shedWidth != null && (shedWidth < 150 || shedWidth > width
-                    || shedLength < 150 || shedLength > 300 || shedLength > length)) {
+            if (shedWidth != null && (shedWidth < CarportCalculator.MIN_SHED || shedWidth > width
+                    || shedLength < CarportCalculator.MIN_SHED || shedLength > CarportCalculator.MAX_SHED_LENGTH || shedLength > length)) {
                 ctx.status(400);
                 return;
             }

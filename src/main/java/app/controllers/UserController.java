@@ -2,6 +2,7 @@ package app.controllers;
 
 import app.entities.User;
 import app.exceptions.DatabaseException;
+import app.exceptions.WrongLoginException;
 import app.services.UserService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
@@ -23,18 +24,20 @@ public class UserController {
     }
 
     // Shows the login page(GET /login)
-    public void showLoginPage(Context ctx) {
+    private void showLoginPage(Context ctx) {
         ctx.render("login");
     }
 
     // Logs the user in (POST /login) and saves the user in the session
-    public void login(Context ctx) {
+    private void login(Context ctx) {
         // Read what the user typed in the form
         String email = ctx.formParam("email");
         String password = ctx.formParam("password");
 
         try {
             User user = userService.login(email, password);
+            // The hash is not needed after login, so it is not kept in the session
+            user.setPasswordHash(null);
             // Remember the user while the browser is open
             ctx.sessionAttribute("currentUser", user);
             // Admins go to the request list, customers go to their own orders
@@ -43,8 +46,8 @@ public class UserController {
             } else {
                 ctx.redirect("/my-orders");
             }
-        } catch (DatabaseException e) {
-            // Wrong email or password: show the login page again with a message
+        } catch (WrongLoginException | DatabaseException e) {
+            // Wrong login or database error: show the login page again with the message
             ctx.attribute("errorMessage", e.getMessage());
             ctx.attribute("email", email);
             ctx.render("login");
@@ -52,7 +55,7 @@ public class UserController {
     }
 
     // Logs the user out (GET /logout) by deleting the session
-    public void logout(Context ctx) {
+    private void logout(Context ctx) {
         ctx.req().getSession().invalidate();
         ctx.redirect("/");
     }

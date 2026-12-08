@@ -1,4 +1,4 @@
-package persistence;
+package app.persistence;
 
 import app.entities.Material;
 import app.exceptions.DatabaseException;
