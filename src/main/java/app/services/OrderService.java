@@ -5,12 +5,12 @@ import app.exceptions.DatabaseException;
 import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
 import app.persistence.*;
-import jakarta.mail.MessagingException;
 import org.mindrot.jbcrypt.BCrypt;
 import app.dto.OrderDto;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.sql.Connection;
@@ -170,9 +170,14 @@ public class OrderService {
     // Sends a mail to the customer when the offer is ready
     public void sendOfferMail(Order order) throws MailException {
         try {
-            GmailEmailSender sender = new GmailEmailSender();
-            sender.sendPlainTextEmail(order.getUser().getEmail(), "Dit tilbud er klar", "Dit tilbud er klar. Se det under Mine ordrer: http://localhost:7070/my-orders");
-        } catch (MessagingException e) {
+            SendGridEmailSender sender = new SendGridEmailSender();
+            boolean sent = sender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), "http://localhost:7070/my-orders", "d-7e96cc4d418a4a67979e891f1f0fdf0b");
+            // SendGrid answers 202 when the mail is accepted. Anything else means the mail was not sent
+            if (!sent) {
+                logger.warn("SendGrid did not accept the offer mail");
+                throw new MailException();
+            }
+        } catch (IOException e) {
             logger.warn("Could not send offer mail", e);
             throw new MailException();
         } catch (IllegalStateException e) {
@@ -192,9 +197,14 @@ public class OrderService {
     // Sends a mail to the customer when the order is paid
     public void sendPaidMail(Order order) throws MailException {
         try {
-            GmailEmailSender sender = new GmailEmailSender();
-            sender.sendPlainTextEmail(order.getUser().getEmail(), "Tak for din betaling", "Din ordre er betalt. Nu kan du se styklisten under Mine ordrer: http://localhost:7070/my-orders");
-        } catch (MessagingException e) {
+            SendGridEmailSender sender = new SendGridEmailSender();
+            boolean sent = sender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), "http://localhost:7070/my-orders", "d-374df58419eb4ef2a0b0b1b09c2d78c5");
+            // SendGrid answers 202 when the mail is accepted. Anything else means the mail was not sent
+            if (!sent) {
+                logger.warn("SendGrid did not accept the paid mail");
+                throw new MailException();
+            }
+        } catch (IOException e) {
             logger.warn("Could not send paid mail", e);
             throw new MailException();
         } catch (IllegalStateException e) {
