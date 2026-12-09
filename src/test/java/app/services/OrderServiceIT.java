@@ -2,10 +2,12 @@ package app.services;
 
 import app.entities.Order;
 import app.entities.Status;
+import app.exceptions.DatabaseException;
 import app.persistence.TestDatabase;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class OrderServiceIT extends TestDatabase {
 
@@ -14,5 +16,10 @@ public class OrderServiceIT extends TestDatabase {
         orderService.payOrder(2);
         Order order = orderMapper.getOrderById(2);
         assertEquals(Status.PAID, order.getStatus());
+    }
+
+    @Test
+    void payOrderThrowsWhenOrderHasNoOffer() {
+        assertThrows(DatabaseException.class, () -> orderService.payOrder(1));
     }
 }
