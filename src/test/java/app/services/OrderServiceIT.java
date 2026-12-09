@@ -71,4 +71,36 @@ public class OrderServiceIT extends TestDatabase {
         Order order = orderMapper.getOrderById(orderId);
         assertEquals(expectedStatus, order.getStatus());
     }
+
+    // Checks that sending an offer on a new inquiry saves the sales price and the status "Tilbud sendt"
+    @Test
+    void sendOfferSavesSalesPriceAndStatus() throws DatabaseException {
+        orderService.sendOffer(1, 15000.0);
+        Order order = orderMapper.getOrderById(1);
+        assertEquals(Status.OFFER_SENT, order.getStatus());
+        assertEquals(15000.0, order.getSalesPrice(), 0.001);
+    }
+
+    // Checks that an offer can only be sent on an inquiry, and that the status does not change
+    @ParameterizedTest
+    @CsvSource({
+            "2, OFFER_SENT",   // order 2 already has an offer
+            "3, PAID"          // order 3 is already paid
+    })
+    void sendOfferThrowsWhenStatusIsNotInquiry(int orderId, Status expectedStatus) throws DatabaseException {
+        // sendOffer must throw, because the order is not a new inquiry
+        assertThrows(DatabaseException.class, () -> orderService.sendOffer(orderId, 15000.0));
+
+        // The status in the database must be the same as before
+        Order order = orderMapper.getOrderById(orderId);
+        assertEquals(expectedStatus, order.getStatus());
+    }
+
+    // Checks that sending an offer on an order that does not exist throws an error
+    @Test
+    void sendOfferThrowsWhenOrderDoesNotExist() {
+        // There is no order 99 in the test data
+        assertThrows(DatabaseException.class, () -> orderService.sendOffer(99, 15000.0));
+    }
 }
+
