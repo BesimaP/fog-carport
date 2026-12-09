@@ -15,10 +15,8 @@ public class MaterialMapperIT extends TestDatabase {
 
     @Test
     void getAllMaterialsReturnsAllMaterials() throws DatabaseException {
-
-        List<Material> getAllMaterials = materialMapper.getAllMaterials();
-        assertEquals(7, getAllMaterials.size());
-
+        List<Material> materials = materialMapper.getAllMaterials();
+        assertEquals(7, materials.size());
     }
 
     @ParameterizedTest

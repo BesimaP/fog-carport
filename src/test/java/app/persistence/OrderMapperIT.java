@@ -1,19 +1,19 @@
-    package app.persistence;
+package app.persistence;
 
-    import app.dto.OrderDto;
-    import app.entities.Order;
-    import app.entities.Status;
-    import app.entities.User;
-    import app.exceptions.DatabaseException;
-    import org.junit.jupiter.api.Test;
-    import org.junit.jupiter.params.ParameterizedTest;
-    import org.junit.jupiter.params.provider.CsvSource;
+import app.dto.OrderDto;
+import app.entities.Order;
+import app.entities.Status;
+import app.entities.User;
+import app.exceptions.DatabaseException;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-    import java.sql.Connection;
-    import java.util.List;
+import java.sql.Connection;
+import java.util.List;
 
-    import static org.junit.jupiter.api.Assertions.assertEquals;
-    import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class OrderMapperIT extends TestDatabase {
 
@@ -62,6 +62,4 @@ public class OrderMapperIT extends TestDatabase {
         assertEquals(1, orders.size());
         assertEquals(expectedOrderId, orders.get(0).getOrderId());
     }
-
-
 }

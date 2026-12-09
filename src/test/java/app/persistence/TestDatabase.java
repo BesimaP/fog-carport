@@ -19,6 +19,8 @@ public class TestDatabase {
     private static final String URL = "jdbc:postgresql://localhost:5432/%s?currentSchema=test";
     private static final String DB = "carport";
 
+    protected static final String TEST_PASSWORD = "test1234";
+
     protected static ConnectionPool connectionPool;
     protected static MaterialMapper materialMapper;
     protected static OrderItemMapper orderItemMapper;
