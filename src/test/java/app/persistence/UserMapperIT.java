@@ -9,7 +9,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class UserMapperTest extends TestDatabase {
+public class UserMapperIT extends TestDatabase {
 
     @ParameterizedTest
     @CsvSource({
