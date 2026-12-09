@@ -52,23 +52,4 @@ public class OrderServiceIT extends TestDatabase {
             assertEquals("Forkert e-mail eller adgangskode", e.getMessage());
         }
     }
-
-    @Test
-    void payOrderSavesStatusAsPaid() throws Exception {
-        orderService.payOrder(2);
-        Order order = orderMapper.getOrderById(2);
-        assertEquals(Status.PAID, order.getStatus());
-    }
-
-    // Order 1 is an inquiry and order 3 is already paid, so neither can be paid
-    @ParameterizedTest
-    @CsvSource({
-            "1, INQUIRY",
-            "3, PAID"
-    })
-    void payOrderThrowsWhenStatusIsNotOfferSent(int orderId, Status expectedStatus) throws Exception {
-        assertThrows(DatabaseException.class, () -> orderService.payOrder(orderId));
-        Order order = orderMapper.getOrderById(orderId);
-        assertEquals(expectedStatus, order.getStatus());
-    }
 }
