@@ -9,55 +9,23 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /***
- * Singleton pattern applied to handling a Hikari ConnectionPool
+ * Handles a Hikari ConnectionPool. The pool is created once in Main
+ * and given to the classes that need it (dependency injection)
  */
 public class ConnectionPool
 {
-    public static ConnectionPool instance = null;
-    public static HikariDataSource ds = null;
+    private final HikariDataSource ds;
 
     /***
-     * Empty and private constructor due to single pattern. Use getInstance methods to
-     * instantiate and get a connection pool.
-     */
-    private ConnectionPool()
-    {
-    }
-
-    public static ConnectionPool getInstance()
-    {
-        getInstance(null, null, null, null);
-        return instance;
-    }
-
-    /***
-     * Getting a singleton instance of a Hikari Connection Pool with specific credentials
-     * and connection string. If an environment variable "DEPLOYED" exists then local
-     * environment variables will be inserted with user credentials and DB connection string
+     * Creates a Hikari Connection Pool with specific credentials and connection string
      * @param user for Postgresql database user
      * @param password for Postgresql database user
      * @param url connection string for postgresql database. Remember to add currentSchema to string
      * @param db database name for connection
-     * @return A ConnectionPool object
      */
-    public static ConnectionPool getInstance(String user, String password, String url, String db)
+    public ConnectionPool(String user, String password, String url, String db)
     {
-        if (instance == null)
-        {
-            if (System.getenv("DEPLOYED") != null)
-            {
-                ds = createHikariConnectionPool(
-                        System.getenv("JDBC_USER"),
-                        System.getenv("JDBC_PASSWORD"),
-                        System.getenv("JDBC_CONNECTION_STRING"),
-                        System.getenv("JDBC_DB"));
-            } else
-            {
-                ds = createHikariConnectionPool(user, password, url, db);
-            }
-            instance = new ConnectionPool();
-        }
-        return instance;
+        ds = createHikariConnectionPool(user, password, url, db);
     }
 
     /***

@@ -32,7 +32,7 @@ public class TestDatabase {
 
     @BeforeAll
     static void setUpClass() {
-        connectionPool = ConnectionPool.getInstance(USER, PASSWORD, URL, DB);
+        connectionPool = new ConnectionPool(USER, PASSWORD, URL, DB);
         materialMapper = new MaterialMapper(connectionPool);
         orderItemMapper = new OrderItemMapper(connectionPool);
         orderMapper = new OrderMapper(connectionPool);
