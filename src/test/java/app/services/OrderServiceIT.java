@@ -102,6 +102,5 @@ public class OrderServiceIT extends TestDatabase {
         // There is no order 99 in the test data
         assertThrows(DatabaseException.class, () -> orderService.sendOffer(99, 15000.0));
     }
-
-    }
+}
 
