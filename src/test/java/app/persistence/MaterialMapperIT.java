@@ -8,7 +8,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 
-public class MaterialMapperTest extends TestDatabase {
+public class MaterialMapperIT extends TestDatabase {
 
     @Test
     void getAllMaterialsReturnsAllMaterials() throws DatabaseException {

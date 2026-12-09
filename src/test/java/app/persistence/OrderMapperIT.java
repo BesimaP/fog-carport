@@ -2,7 +2,6 @@
 
     import app.dto.OrderDto;
     import app.entities.Order;
-    import app.entities.OrderItem;
     import app.entities.Status;
     import app.entities.User;
     import app.exceptions.DatabaseException;
@@ -13,7 +12,7 @@
     import static org.junit.jupiter.api.Assertions.assertEquals;
     import static org.junit.jupiter.api.Assertions.assertNull;
 
-public class OrderMapperTest extends TestDatabase {
+public class OrderMapperIT extends TestDatabase {
 
     @Test
     void createOrderGivesNewOrderAnId() throws Exception {
