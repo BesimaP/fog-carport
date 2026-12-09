@@ -4,6 +4,8 @@ import app.entities.User;
 import app.exceptions.WrongLoginException;
 import app.persistence.TestDatabase;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,8 +18,13 @@ public class UserServiceIT extends TestDatabase {
         assertEquals("Test Kunde", user.getName());
     }
 
-    @Test
-    void loginWithWrongPasswordThrowsException() {
-        assertThrows(WrongLoginException.class, () -> userService.login("kunde@test.dk", "forkert"));
+    // Row 1: right email, wrong password. Row 2: unknown email
+    @ParameterizedTest
+    @CsvSource({
+            "kunde@test.dk, forkert",
+            "findes@ikke.dk, test1234"
+    })
+    void loginWithWrongEmailOrPasswordThrowsException(String email, String password) {
+        assertThrows(WrongLoginException.class, () -> userService.login(email, password));
     }
 }
