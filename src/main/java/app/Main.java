@@ -19,7 +19,7 @@ public class Main {
         String url = "jdbc:postgresql://localhost:5432/%s?currentSchema=public";
         String db = "carport";
 
-        // On the server (Digital Ocean) the settings come from environment variables
+        // On the server (Digital Ocean) the settings cogitme from environment variables
         if (System.getenv("DEPLOYED") != null) {
             user = System.getenv("JDBC_USER");
             password = System.getenv("JDBC_PASSWORD");

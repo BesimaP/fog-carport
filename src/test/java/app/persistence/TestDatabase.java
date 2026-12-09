@@ -1,6 +1,6 @@
 package app.persistence;
 
-import app.persistence.*;
+import org.junit.jupiter.api.AfterAll;
 import app.services.OrderService;
 import app.services.UserService;
 import org.junit.jupiter.api.BeforeAll;
@@ -40,9 +40,12 @@ public class TestDatabase {
         orderService = new OrderService(connectionPool, userMapper, orderMapper,
                 materialMapper, orderItemMapper);
         userService = new UserService(connectionPool, userMapper);
+
+        createTables();
     }
-    @BeforeEach
-    void setUp() {
+
+    // The tables are only created once per test class
+    private static void createTables() {
         try (Connection connection = connectionPool.getConnection();
              Statement stmt = connection.createStatement()) {
 
@@ -102,7 +105,19 @@ public class TestDatabase {
                     )
                     """);
 
-            stmt.execute("TRUNCATE test.users, test.status, test.material, test.orders, test.order_item RESTART IDENTITY");
+
+        } catch (SQLException e) {
+            fail("Could not create the test tables: " + e.getMessage());
+        }
+    }
+
+    @BeforeEach
+    void setUp() {
+        try (Connection connection = connectionPool.getConnection();
+             Statement stmt = connection.createStatement()) {
+
+            // Start the ids from 1 again, so the tests know which id a new row gets
+            stmt.execute("TRUNCATE test.order_item, test.orders, test.material, test.status, test.users RESTART IDENTITY");
 
             stmt.execute("""
                     INSERT INTO status (name) VALUES
@@ -137,6 +152,14 @@ public class TestDatabase {
 
         } catch (SQLException e) {
             fail("Database setup failed: " + e.getMessage());
+        }
+    }
+
+    // Each test class makes its own pool, so we close it again
+    @AfterAll
+    static void tearDownClass() {
+        if (connectionPool != null) {
+            connectionPool.close();
         }
     }
 }
