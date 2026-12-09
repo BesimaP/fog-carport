@@ -2,18 +2,26 @@ package app.persistence;
 
 import app.entities.User;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
 import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserMapperIT extends TestDatabase {
 
-    @Test
-    void getUserByEmailReturnsUserWhenEmailExists() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+            "kunde@test.dk,   Test Kunde,  false",
+            "saelger@test.dk, Test Sælger, true"
+    })
+    void getUserByEmailReturnsUserWhenEmailExists(String email, String expectedName, boolean expectedAdmin) throws Exception {
         try (Connection connection = connectionPool.getConnection()) {
-            User user = userMapper.getUserByEmail("kunde@test.dk", connection);
+            User user = userMapper.getUserByEmail(email, connection);
             assertNotNull(user);
-            assertEquals("Test Kunde", user.getName());
+            assertEquals(expectedName, user.getName());
+            assertEquals(expectedAdmin, user.isAdmin());
         }
     }
 

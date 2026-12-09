@@ -6,6 +6,9 @@
     import app.entities.User;
     import app.exceptions.DatabaseException;
     import org.junit.jupiter.api.Test;
+    import org.junit.jupiter.params.ParameterizedTest;
+    import org.junit.jupiter.params.provider.CsvSource;
+
     import java.sql.Connection;
     import java.util.List;
 
@@ -47,20 +50,17 @@ public class OrderMapperIT extends TestDatabase {
 
     // ---------- getOrdersByStatus ----------
 
-    // Checks that only the order with status INQUIRY is returned
-    @Test
-    void getOrdersByStatusReturnsOnlyOrdersWithThatStatus() throws DatabaseException {
-        List<OrderDto> orders = orderMapper.getOrdersByStatus(Status.INQUIRY);
+    // Each status has exactly one order in the test data
+    @ParameterizedTest
+    @CsvSource({
+            "INQUIRY,    1",
+            "OFFER_SENT, 2",
+            "PAID,       3"
+    })
+    void getOrdersByStatusReturnsOnlyOrdersWithThatStatus(Status status, int expectedOrderId) throws DatabaseException {
+        List<OrderDto> orders = orderMapper.getOrdersByStatus(status);
         assertEquals(1, orders.size());
-        assertEquals(1, orders.get(0).getOrderId());
-    }
-
-    // Checks that the filter also works for a different status (not just INQUIRY)
-    @Test
-    void getOrdersByStatusReturnsOrdersForOfferSent() throws DatabaseException {
-        List<OrderDto> orders = orderMapper.getOrdersByStatus(Status.OFFER_SENT);
-        assertEquals(1, orders.size());
-        assertEquals(2, orders.get(0).getOrderId());
+        assertEquals(expectedOrderId, orders.get(0).getOrderId());
     }
 
 

@@ -3,6 +3,9 @@ package app.persistence;
 import app.entities.Material;
 import app.exceptions.DatabaseException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -18,15 +21,20 @@ public class MaterialMapperIT extends TestDatabase {
 
     }
 
-    @Test
-    void getAllMaterialsReadsAllFieldsCorrectly() throws DatabaseException {
+    @ParameterizedTest
+    @CsvSource({
+            "1001, 97x97 mm trykimp. stolpe, m,   45.00",
+            "1003, 25x200 mm trykimp. brædt, m,   35.00",
+            "1006, Plastmo Ecolite blåtonet, stk, 350.00"
+    })
+    void getAllMaterialsReadsAllFieldsCorrectly(String itemNumber, String name, String unit, double price) throws DatabaseException {
         List<Material> materials = materialMapper.getAllMaterials();
-        Material post = findByItemNumber(materials, "1001");
+        Material material = findByItemNumber(materials, itemNumber);
 
-        assertNotNull(post);
-        assertEquals("97x97 mm trykimp. stolpe", post.getName());
-        assertEquals("m", post.getUnit());
-        assertEquals(45.00, post.getPrice(), 0.001);
+        assertNotNull(material);
+        assertEquals(name, material.getName());
+        assertEquals(unit, material.getUnit());
+        assertEquals(price, material.getPrice(), 0.001);
     }
 
     // Finds a material in the list by its item number (null if not found)
