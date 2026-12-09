@@ -1,13 +1,9 @@
 package app.services;
 
 import app.entities.Order;
-import app.entities.Status;
 import app.entities.User;
-import app.exceptions.DatabaseException;
 import app.exceptions.WrongLoginException;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.mindrot.jbcrypt.BCrypt;
 import app.persistence.TestDatabase;
 
@@ -15,7 +11,7 @@ import java.sql.Connection;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class OrderServiceIT extends TestDatabase {
+public class OrderServiceTest extends TestDatabase {
 
     @Test
     void placeOrderWithNewEmailCreatesUserWithHashedPassword() throws Exception {
