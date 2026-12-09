@@ -19,7 +19,9 @@ public class OrderServiceIT extends TestDatabase {
     }
 
     @Test
-    void payOrderThrowsWhenOrderHasNoOffer() {
+    void payOrderThrowsWhenOrderHasNoOffer() throws Exception {
         assertThrows(DatabaseException.class, () -> orderService.payOrder(1));
+        Order order = orderMapper.getOrderById(1);
+        assertEquals(Status.INQUIRY, order.getStatus());
     }
 }
