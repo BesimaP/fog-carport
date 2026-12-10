@@ -1,4 +1,4 @@
-package app.services;
+package app.services.svg;
 
 public class CarportSvg {
     private static final String MEASURE_STYLE = "stroke:black; stroke-width:1";

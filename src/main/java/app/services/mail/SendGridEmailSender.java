@@ -1,4 +1,4 @@
-package app.services;
+package app.services.mail;
 
 import com.sendgrid.Method;
 import com.sendgrid.Request;

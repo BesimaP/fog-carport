@@ -2,7 +2,7 @@ package app.persistence;
 
 import org.junit.jupiter.api.AfterAll;
 import app.services.OrderService;
-import app.services.SendGridEmailSender;
+import app.services.mail.SendGridEmailSender;
 import app.services.UserService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
