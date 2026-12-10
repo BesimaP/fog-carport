@@ -24,7 +24,7 @@ public class SendGridEmailSender implements EmailSender {
         Mail mail = new Mail();
         mail.setFrom(from);
 
-        String API_KEY = System.getenv("SENDGRID_API_KEY");
+        String apiKey = System.getenv("SENDGRID_API_KEY");
 
         Personalization personalization = new Personalization();
 
@@ -37,24 +37,17 @@ public class SendGridEmailSender implements EmailSender {
 
         mail.addCategory("carportapp");
 
-        SendGrid sg = new SendGrid(API_KEY);
+        SendGrid sg = new SendGrid(apiKey);
         Request request = new Request();
-        try
-        {
-            request.setMethod(Method.POST);
-            request.setEndpoint("mail/send");
+        request.setMethod(Method.POST);
+        request.setEndpoint("mail/send");
 
-            // Which dynamic template to use (offer ready or order paid)
-            mail.templateId = templateId;
-            request.setBody(mail.build());
-            Response response = sg.api(request);
-            logger.info("SendGrid answered {} for order {}", response.getStatusCode(), orderId);
-            return response.getStatusCode() == 202;
-        }
-        catch (IOException ex)
-        {
-            throw ex;
-        }
+        // Which dynamic template to use (offer ready or order paid)
+        mail.templateId = templateId;
+        request.setBody(mail.build());
+        Response response = sg.api(request);
+        logger.info("SendGrid answered {} for order {}", response.getStatusCode(), orderId);
+        return response.getStatusCode() == 202;
     }
 
 }
