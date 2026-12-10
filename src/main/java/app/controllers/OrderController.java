@@ -7,7 +7,7 @@ import app.exceptions.DatabaseException;
 import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
 import app.services.CarportCalculator;
-import app.services.CarportSvg;
+import app.services.svg.CarportSvg;
 import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
