@@ -1,5 +1,7 @@
 package app.services.svg;
 
+import app.services.CarportCalculator;
+
 public class CarportSvg {
     private static final String MEASURE_STYLE = "stroke:black; stroke-width:1";
     private int width;

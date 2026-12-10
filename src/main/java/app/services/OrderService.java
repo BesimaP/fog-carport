@@ -6,7 +6,6 @@ import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
 import app.persistence.*;
 import app.services.mail.EmailSender;
-import app.services.svg.CarportCalculator;
 import app.services.svg.CarportSvg;
 import org.mindrot.jbcrypt.BCrypt;
 import app.dto.OrderDto;
