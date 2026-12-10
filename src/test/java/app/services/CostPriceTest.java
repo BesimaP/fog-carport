@@ -19,8 +19,8 @@ public class CostPriceTest {
 
     @BeforeEach
     void setUp() {
-        // calcCostPrice does not use the connection pool or the mappers, so they can be null
-        orderService = new OrderService(null, null, null, null, null);
+        // calcCostPrice does not use the connection pool, the mappers or the mail sender, so they can be null
+        orderService = new OrderService(null, null, null, null, null, null);
         post = new Material(1, "1001", "97x97 mm trykimp. stolpe", "m", 45.00);
         plate = new Material(6, "1006", "Plastmo Ecolite blåtonet", "stk", 350.00);
     }

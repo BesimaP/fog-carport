@@ -2,6 +2,7 @@ package app.persistence;
 
 import org.junit.jupiter.api.AfterAll;
 import app.services.OrderService;
+import app.services.SendGridEmailSender;
 import app.services.UserService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,8 +38,9 @@ public class TestDatabase {
         orderItemMapper = new OrderItemMapper(connectionPool);
         orderMapper = new OrderMapper(connectionPool);
         userMapper = new UserMapper(connectionPool);
+        // No test calls the mail methods, so no real mails are sent
         orderService = new OrderService(connectionPool, userMapper, orderMapper,
-                materialMapper, orderItemMapper);
+                materialMapper, orderItemMapper, new SendGridEmailSender());
         userService = new UserService(connectionPool, userMapper);
 
         createTables();
