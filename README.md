@@ -34,7 +34,7 @@ En kunde bliver oprettet, når man bestiller en carport på forsiden.
 Integrationstestene bruger schemaet `test` i databasen `carport`. Testene opretter selv tabellerne og testdata, så man skal bare køre:
 
 ```
-mvn test
+mvn verify
 ```
 
 ## Deploy
@@ -46,6 +46,12 @@ På Digital Ocean læser `ConnectionPool` databasens oplysninger fra miljøvaria
 - `JDBC_PASSWORD`
 - `JDBC_CONNECTION_STRING`
 - `JDBC_DB`
+
+Mails sendes med SendGrid. De tre variabler skal også sættes:
+
+- `SENDGRID_API_KEY`
+- `MAIL_FROM`
+- `BASE_URL` (adressen på jeres egen side, uden / til sidst)
 
 `schema_postgres.sql` starter med `DROP TABLE`, så den må kun køres én gang på den rigtige database. Sælgeren skal have en anden kode end test1234.
 
