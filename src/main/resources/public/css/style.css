@@ -285,10 +285,9 @@ footer a {
     width: auto;
     margin-right: 8px;
 }
-/* Shed fields are locked until the checkbox is checked */
+/* Shed fields are hidden until the checkbox is checked */
 #hasShed:not(:checked) ~ .shed-fields {
-    opacity: 0.5;
-    pointer-events: none;
+    display: none;
 }
 
 /* Heading for "Dine oplysninger" */

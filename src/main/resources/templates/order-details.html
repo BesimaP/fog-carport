@@ -74,7 +74,7 @@
                 <!-- Parts list -->
                 <div class="card bom">
                     <h2>Stykliste</h2>
-                    <p th:unless="${order.status.name() == 'PAID'}">🔒 Styklisten og byggevejledningen kan du se, når du har betalt.</p>
+                    <p th:unless="${order.status.name() == 'PAID'}">🔒 Styklisten kan du se, når du har betalt.</p>
                     <table class="card-table" th:if="${order.status.name() == 'PAID'}">
                         <thead>
                         <tr>

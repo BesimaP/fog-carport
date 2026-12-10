@@ -177,7 +177,7 @@ public class OrderController {
             // The hash is not needed after the order, so it is not kept in the session
             order.getUser().setPasswordHash(null);
             ctx.sessionAttribute("currentUser", order.getUser());
-            ctx.sessionAttribute("successMessage", "Tak for din forespørgsel");
+            ctx.sessionAttribute("successMessage", "Tak for din forespørgsel. En sælger sender dig et tilbud på mail.");
             ctx.redirect("/my-orders");
         } catch (WrongLoginException e) {
             // Known e-mail with wrong password: mark the password field

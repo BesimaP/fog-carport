@@ -59,9 +59,14 @@
                             <span th:text="${#numbers.formatDecimal(order.costPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">14.880 kr.</span>
                         </div>
 
-                        <div class="row">
+                        <div class="row" th:if="${order.status.name() == 'INQUIRY'}">
                             <label for="salesPrice">Salgspris (kan rettes)</label>
                             <input type="number" id="salesPrice" name="salesPrice" th:value="${#numbers.formatDecimal(order.salesPrice, 1, 0)}">
+                        </div>
+
+                        <div class="row" th:unless="${order.status.name() == 'INQUIRY'}">
+                            <span>Salgspris</span>
+                            <span th:text="${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">17.444 kr.</span>
                         </div>
 
                         <div class="row">
