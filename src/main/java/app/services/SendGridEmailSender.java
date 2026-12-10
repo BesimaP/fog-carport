@@ -7,13 +7,18 @@ import com.sendgrid.SendGrid;
 import com.sendgrid.helpers.mail.Mail;
 import com.sendgrid.helpers.mail.objects.Email;
 import com.sendgrid.helpers.mail.objects.Personalization;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 
-public class SendGridEmailSender {
+public class SendGridEmailSender implements EmailSender {
+    private static final Logger logger = LoggerFactory.getLogger(SendGridEmailSender.class);
+
+    @Override
     public boolean sendMail(String to, String name, int orderId, String link, String templateId) throws IOException {
-        // Sender: the group's verified Gmail address in SendGrid
-        Email from = new Email("projekterteamek@gmail.com");
+        // Sender: the verified address in SendGrid, from the MAIL_FROM environment variable
+        Email from = new Email(System.getenv("MAIL_FROM"));
         from.setName("Johannes Fog Byggemarked");
 
         Mail mail = new Mail();
@@ -43,14 +48,11 @@ public class SendGridEmailSender {
             mail.templateId = templateId;
             request.setBody(mail.build());
             Response response = sg.api(request);
-            System.out.println(response.getStatusCode());
-            System.out.println(response.getBody());
-            System.out.println(response.getHeaders());
+            logger.info("SendGrid answered {} for order {}", response.getStatusCode(), orderId);
             return response.getStatusCode() == 202;
         }
         catch (IOException ex)
         {
-            System.out.println("Error sending mail");
             throw ex;
         }
     }

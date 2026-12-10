@@ -22,17 +22,19 @@ public class OrderService {
     private final OrderMapper orderMapper;
     private final MaterialMapper materialMapper;
     private final OrderItemMapper orderItemMapper;
+    private final EmailSender emailSender;
     private static final Logger logger =
             LoggerFactory.getLogger(OrderService.class);
 
     // The connection pool and mappers are given from outside (dependency injection)
     public OrderService(ConnectionPool connectionPool, UserMapper userMapper, OrderMapper orderMapper,
-                        MaterialMapper materialMapper, OrderItemMapper orderItemMapper) {
+                        MaterialMapper materialMapper, OrderItemMapper orderItemMapper, EmailSender emailSender) {
         this.connectionPool = connectionPool;
         this.userMapper = userMapper;
         this.orderMapper = orderMapper;
         this.materialMapper = materialMapper;
         this.orderItemMapper = orderItemMapper;
+        this.emailSender = emailSender;
     }
 
     // Saves the user, the order and the parts list in one transaction (all or nothing)
@@ -170,8 +172,7 @@ public class OrderService {
     // Sends a mail to the customer when the offer is ready
     public void sendOfferMail(Order order) throws MailException {
         try {
-            SendGridEmailSender sender = new SendGridEmailSender();
-            boolean sent = sender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), "http://localhost:7070/my-orders", "d-7e96cc4d418a4a67979e891f1f0fdf0b");
+            boolean sent = emailSender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), System.getenv("BASE_URL") + "/my-orders", "d-7e96cc4d418a4a67979e891f1f0fdf0b");
             // SendGrid answers 202 when the mail is accepted. Anything else means the mail was not sent
             if (!sent) {
                 logger.warn("SendGrid did not accept the offer mail");
@@ -179,9 +180,6 @@ public class OrderService {
             }
         } catch (IOException e) {
             logger.warn("Could not send offer mail", e);
-            throw new MailException();
-        } catch (IllegalStateException e) {
-            logger.warn("Mail is not set up", e);
             throw new MailException();
         }
     }
@@ -197,8 +195,7 @@ public class OrderService {
     // Sends a mail to the customer when the order is paid
     public void sendPaidMail(Order order) throws MailException {
         try {
-            SendGridEmailSender sender = new SendGridEmailSender();
-            boolean sent = sender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), "http://localhost:7070/my-orders", "d-374df58419eb4ef2a0b0b1b09c2d78c5");
+            boolean sent = emailSender.sendMail(order.getUser().getEmail(), order.getUser().getName(), order.getOrderId(), System.getenv("BASE_URL") + "/my-orders", "d-374df58419eb4ef2a0b0b1b09c2d78c5");
             // SendGrid answers 202 when the mail is accepted. Anything else means the mail was not sent
             if (!sent) {
                 logger.warn("SendGrid did not accept the paid mail");
@@ -206,9 +203,6 @@ public class OrderService {
             }
         } catch (IOException e) {
             logger.warn("Could not send paid mail", e);
-            throw new MailException();
-        } catch (IllegalStateException e) {
-            logger.warn("Mail is not set up", e);
             throw new MailException();
         }
     }
