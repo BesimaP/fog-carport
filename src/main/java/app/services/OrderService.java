@@ -4,6 +4,7 @@ import app.entities.*;
 import app.exceptions.DatabaseException;
 import app.exceptions.MailException;
 import app.exceptions.WrongLoginException;
+import app.exceptions.InvalidMeasurementException;
 import app.persistence.*;
 import app.services.mail.EmailSender;
 import app.services.svg.CarportSvg;
@@ -17,6 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.sql.Connection;
 import java.sql.SQLException;
+
 
 public class OrderService {
     private final ConnectionPool connectionPool;
@@ -40,9 +42,9 @@ public class OrderService {
     }
 
     // Saves the user, the order and the parts list in one transaction (all or nothing)
-    public Order placeOrder(Order order, String password) throws DatabaseException, WrongLoginException {
+    public Order placeOrder(Order order, String password) throws DatabaseException, WrongLoginException, InvalidMeasurementException {
         // Check the measurements on the server too, so a changed request cannot save wrong sizes
-        checkMeasurements(order.getWidth(), order.getLength(), order.getHeight(),
+        CarportCalculator.checkMeasurements(order.getWidth(), order.getLength(), order.getHeight(),
                 order.getShedWidth(), order.getShedLength());
 
         List<Material> materials = materialMapper.getAllMaterials();
@@ -211,7 +213,7 @@ public class OrderService {
 
     // Saves new measurements and makes a new parts list, cost price and sales price in one transaction.
     // The tool shed is kept as it is. Only a new request (INQUIRY) can be changed
-    public void updateMeasurements(int orderId, int width, int length, int height) throws DatabaseException {
+    public void updateMeasurements(int orderId, int width, int length, int height) throws DatabaseException, InvalidMeasurementException  {
         Order existing = orderMapper.getOrderById(orderId);
         if (existing == null) {
             throw new DatabaseException("Forespørgslen findes ikke");
@@ -223,7 +225,7 @@ public class OrderService {
         }
 
         // The new measurements must follow the same rules as the order form (the shed is kept)
-        checkMeasurements(width, length, height, existing.getShedWidth(), existing.getShedLength());
+        CarportCalculator.checkMeasurements(width, length, height, existing.getShedWidth(), existing.getShedLength());
 
         // Same order, but with the new measurements
         Order updated = new Order(orderId, existing.getUser(), width, length, height,
@@ -247,34 +249,6 @@ public class OrderService {
         } catch (SQLException e) {
             logger.error("Målene kunne ikke gemmes", e);
             throw new DatabaseException("Målene kunne ikke gemmes");
-        }
-    }
-
-    // Checks that the measurements are inside the limits of the dropdowns.
-    // Used by both placeOrder and updateMeasurements, so the rules are only written one place
-    private void checkMeasurements(int width, int length, int height, Integer shedWidth, Integer shedLength)
-            throws DatabaseException {
-        if (width < CarportCalculator.MIN_WIDTH || width > CarportCalculator.MAX_WIDTH
-                || length < CarportCalculator.MIN_LENGTH || length > CarportCalculator.MAX_LENGTH
-                || height < CarportCalculator.MIN_HEIGHT || height > CarportCalculator.MAX_HEIGHT) {
-            throw new DatabaseException("Vælg mål fra listerne");
-        }
-
-        // The shed is optional, so it is only checked when the customer chose one
-        if (shedWidth != null && shedLength != null) {
-            if (shedWidth < CarportCalculator.MIN_SHED || shedLength < CarportCalculator.MIN_SHED
-                    || shedLength > CarportCalculator.MAX_SHED_LENGTH) {
-                throw new DatabaseException("Vælg mål fra listerne");
-            }
-            if (height < CarportCalculator.MIN_HEIGHT_WITH_SHED) {
-                throw new DatabaseException("Med redskabsrum skal højden være mindst 240 cm");
-            }
-            if (shedWidth > width) {
-                throw new DatabaseException("Redskabsrummet må ikke være bredere end carporten");
-            }
-            if (shedLength > length) {
-                throw new DatabaseException("Redskabsrummet må ikke være dybere end carporten");
-            }
         }
     }
 

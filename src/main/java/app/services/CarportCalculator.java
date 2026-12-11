@@ -1,5 +1,7 @@
 package app.services;
 
+import app.exceptions.InvalidMeasurementException;
+
 public class CarportCalculator {
 
     public static final int FRONT_OVERHANG = 100;
@@ -158,6 +160,34 @@ public class CarportCalculator {
     // If the carport is longer than 600 cm, every row also gets a short plate (360 cm). 780 -> 6
     public int getShortPlateCount() {
         return length > LONG_PLATE ? getRoofRows() : 0;
+    }
+
+    // Checks that the measurements are inside the limits of the dropdowns.
+    // Used by both placeOrder and updateMeasurements, so the rules are only written one place
+    public static void checkMeasurements(int width, int length, int height, Integer shedWidth, Integer shedLength)
+            throws InvalidMeasurementException {
+        if (width < MIN_WIDTH || width > MAX_WIDTH
+                || length < MIN_LENGTH || length > MAX_LENGTH
+                || height < MIN_HEIGHT || height > MAX_HEIGHT) {
+            throw new InvalidMeasurementException("Vælg mål fra listerne");
+        }
+
+        // The shed is optional, so it is only checked when the customer chose one
+        if (shedWidth != null && shedLength != null) {
+            if (shedWidth < MIN_SHED || shedLength < MIN_SHED
+                    || shedLength > MAX_SHED_LENGTH) {
+                throw new InvalidMeasurementException("Vælg mål fra listerne");
+            }
+            if (height < MIN_HEIGHT_WITH_SHED) {
+                throw new InvalidMeasurementException("Med redskabsrum skal højden være mindst 240 cm");
+            }
+            if (shedWidth > width) {
+                throw new InvalidMeasurementException("Redskabsrummet må ikke være bredere end carporten");
+            }
+            if (shedLength > length) {
+                throw new InvalidMeasurementException("Redskabsrummet må ikke være dybere end carporten");
+            }
+        }
     }
 
 }
