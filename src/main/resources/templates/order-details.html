@@ -22,7 +22,7 @@
                 <h1 class="details-title">
                     <span th:text="${order.status.name() == 'OFFER_SENT'} ? 'Tilbud' : 'Ordre'">Ordre</span>
                     <span th:text="${order.orderId}">1042</span>
-                    <span class="details-sub" th:text="'· ' + ${#temporals.format(order.createdAt, 'd. MMM yyyy')}">· 19-11-2026</span>
+                    <span class="details-sub" th:text="'· ' + ${#temporals.format(order.createdAt, 'd.M.yyyy')}">· 19-11-2026</span>
                 </h1>
                 <span class="status-badge" th:classappend="'status-' + ${order.status}"
                       th:text="${order.status.displayName}">Forespørgsel</span>
