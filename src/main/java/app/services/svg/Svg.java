@@ -50,7 +50,7 @@ public class Svg {
 
     // Adds a text centered at (x, y), turned by rotation degrees (-90 = vertical)
     public void addText(double x, double y, int rotation, String text) {
-        svg.append("<text style=\"text-anchor:middle; font-family:Arial; font-size:16px\" transform=\"translate(");
+        svg.append("<text style=\"text-anchor:middle; font-family:Arial; font-size:24px\" transform=\"translate(");
         svg.append(x);
         svg.append(",");
         svg.append(y);

@@ -1,12 +1,10 @@
 @startuml to-be-activity
+skinparam dpi 200
 title TO-BE: Sådan bliver det med vores nye system
 
 |Kunde|
 |Webpage (vores system)|
 |Sælger (admin)|
-start
-:Retter priser, tilføjer eller ændrer materialer;
-stop
 
 |Kunde|
 start
