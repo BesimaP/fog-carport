@@ -45,7 +45,7 @@
                 <tbody class="table-body">
                 <tr class="table-row" th:each="order : ${orders}">
                     <td class="column" data-label="Nr." th:text="${order.orderId}">1042</td>
-                    <td class="column" data-label="Dato" th:text="${#dates.format(order.createdAt, 'dd-MM-yyyy')}">
+                    <td class="column" data-label="Dato" th:text="${#dates.format(order.createdAt, 'd. MMM yyyy')}">
                         19-11-2026
                     </td>
                     <td class="column" data-label="Kunde" th:text="${order.name}">Mette Jensen</td>

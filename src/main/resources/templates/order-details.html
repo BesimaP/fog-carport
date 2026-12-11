@@ -22,7 +22,7 @@
                 <h1 class="details-title">
                     <span th:text="${order.status.name() == 'OFFER_SENT'} ? 'Tilbud' : 'Ordre'">Ordre</span>
                     <span th:text="${order.orderId}">1042</span>
-                    <span class="details-sub" th:text="'· ' + ${#temporals.format(order.createdAt, 'dd-MM-yyyy')}">· 19-11-2026</span>
+                    <span class="details-sub" th:text="'· ' + ${#temporals.format(order.createdAt, 'd. MMM yyyy')}">· 19-11-2026</span>
                 </h1>
                 <span class="status-badge" th:classappend="'status-' + ${order.status}"
                       th:text="${order.status.displayName}">Forespørgsel</span>
@@ -67,6 +67,10 @@
                     <form th:if="${order.status.name() == 'OFFER_SENT'}" method="post"
                           th:action="@{/my-orders/{id}/pay(id=${order.orderId})}">
                         <button type="submit" class="submit-button">Accepter og betal (test)</button>
+                        <!-- Tells the customer what they accept before they pay -->
+                        <p class="hint"
+                           th:text="'Du accepterer tilbuddet på ' + ${#numbers.formatDecimal(order.salesPrice, 1, 'POINT', 0, 'COMMA')} + ' kr.'">
+                            Du accepterer tilbuddet på 17.444 kr.</p>
                     </form>
                     <p class="paid-box" th:if="${order.status.name() == 'PAID'}">✓ Betalt. Tak for din ordre.</p>
                 </div>

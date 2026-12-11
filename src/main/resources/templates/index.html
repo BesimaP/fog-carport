@@ -23,7 +23,7 @@
             <div class="form-row">
                 <div class="field">
                     <label for="width">Bredde (maks. 600 cm)</label>
-                    <select id="width" name="width"
+                    <select id="width" name="width" required
                             th:classappend="${errorField == 'width'} ? 'field-error'">
                         <option value="">Vælg bredde</option>
                         <option th:each="width : ${widths}"
@@ -34,7 +34,7 @@
                 </div>
                 <div class="field">
                     <label for="length">Længde (maks. 780 cm)</label>
-                    <select id="length" name="length"
+                    <select id="length" name="length" required
                             th:classappend="${errorField == 'length'} ? 'field-error'">
                         <option value="">Vælg længde</option>
                         <option th:each="length : ${lengths}"
@@ -59,7 +59,7 @@
                 </div>
                 <div class="field">
                     <label for="height">Højde</label>
-                    <select id="height" name="height"
+                    <select id="height" name="height" required
                             th:classappend="${errorField == 'height'} ? 'field-error'">
                         <option value="">Vælg højde</option>
                         <option th:each="h : ${heights}" th:value="${h}" th:selected="${h == selectedHeight}" th:text="${h} + ' cm'">210 cm</option>

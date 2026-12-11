@@ -25,7 +25,7 @@
             <tbody>
                 <tr th:each="order : ${orders}">
                     <td data-label="Nr." th:text="${order.orderId}"></td>
-                    <td data-label="Dato" th:text="${#temporals.format(order.createdAt, 'dd-MM-yyyy')}"></td>
+                    <td data-label="Dato" th:text="${#temporals.format(order.createdAt, 'd. MMM yyyy')}"></td>
                     <td data-label="Mål" th:text="${order.width + ' x ' + order.length + ' cm'}"></td>
                     <td data-label="Status" th:text="${order.status.displayName}"></td>
                     <!-- No price yet while the order is an inquiry -->
