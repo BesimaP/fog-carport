@@ -53,6 +53,12 @@ public class Main {
             adminController.addRoutes(config);
             userController.addRoutes(config);
 
+            // Unknown addresses show our own error page instead of Javalin's white page
+            config.routes.error(404, ctx -> {
+                ctx.attribute("errorMessage", "Siden findes ikke");
+                ctx.render("error");
+            });
+
         }).start(7070);
     }
 }
