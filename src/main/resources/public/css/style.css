@@ -246,6 +246,74 @@ footer a {
     gap: 16px;
 }
 
+/* Width, length and height side by side */
+.form-row.three {
+    grid-template-columns: 1fr 1fr 1fr;
+}
+
+/* Red message under a field (errors right away from index.js) */
+.field-message {
+    margin: 4px 0 0;
+    color: var(--error);
+    font-size: 14px;
+}
+
+/* Small grey heading above each part of the form */
+.section-label {
+    margin: 20px 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+
+.card h2 + .section-label {
+    margin-top: 4px;
+}
+
+/* "maks. 600 cm" next to the label */
+.label-hint {
+    font-weight: 400;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* Roof type and material: fixed values in a light box */
+.roof-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 14px 16px;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    background: #f5f7fa;
+}
+
+.roof-label {
+    display: block;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.roof-value {
+    display: block;
+    margin-top: 2px;
+    font-weight: 700;
+    color: var(--fog-blue);
+}
+
+/* The shed checkbox and its fields in one box */
+.shed-box {
+    padding: 4px 16px 8px;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+}
+
+.shed-box .checkbox-label {
+    margin-top: 10px;
+}
+
 /* Fields fill their whole column */
 .field select,
 .field input,
@@ -263,13 +331,6 @@ footer a {
     color: #6b7280;
     font-weight: normal;
     font-size: 14px;
-}
-
-/* Text that cannot be chosen (flat roof, roof material) */
-.fixed-value {
-    margin: 4px 0 0;
-    color: var(--fog-blue);
-    font-weight: bold;
 }
 
 /* Checkbox for the shed */
@@ -340,6 +401,10 @@ footer a {
 
     .checkbox-label .hint {
         display: block;
+    }
+
+    .form-row.three {
+        grid-template-columns: 1fr;
     }
 }
 

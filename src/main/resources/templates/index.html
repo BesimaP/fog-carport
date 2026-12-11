@@ -19,10 +19,11 @@
             <!-- Error message (only shown if the controller sets errorMessage) -->
             <p class="error" th:if="${errorMessage}" th:text="${errorMessage}"></p>
 
-            <!-- Width and length -->
-            <div class="form-row">
+            <!-- Width, length and height -->
+            <p class="section-label">Mål</p>
+            <div class="form-row three">
                 <div class="field">
-                    <label for="width">Bredde (maks. 600 cm)</label>
+                    <label for="width">Bredde <span class="label-hint">maks. 600 cm</span></label>
                     <select id="width" name="width"
                             th:classappend="${errorField == 'width'} ? 'field-error'">
                         <option value="">Vælg bredde</option>
@@ -33,7 +34,7 @@
                     </select>
                 </div>
                 <div class="field">
-                    <label for="length">Længde (maks. 780 cm)</label>
+                    <label for="length">Længde <span class="label-hint">maks. 780 cm</span></label>
                     <select id="length" name="length"
                             th:classappend="${errorField == 'length'} ? 'field-error'">
                         <option value="">Vælg længde</option>
@@ -42,20 +43,6 @@
                                 th:selected="${length == selectedLength}"
                                 th:text="${length} + ' cm'"></option>
                     </select>
-                </div>
-            </div>
-
-            <!-- Roof: only flat roof, so it is just text (not a choice) -->
-            <div class="field">
-                <label>Tag</label>
-                <p class="fixed-value">Fladt tag</p>
-            </div>
-
-            <!-- Roof material and height -->
-            <div class="form-row">
-                <div class="field">
-                    <label>Tagmateriale</label>
-                    <p class="fixed-value">Plasttrapezplader</p>
                 </div>
                 <div class="field">
                     <label for="height">Højde</label>
@@ -67,33 +54,43 @@
                 </div>
             </div>
 
+            <!-- Roof and roof material: only one choice, so they are just text -->
+            <p class="section-label">Tag</p>
+            <div class="roof-box">
+                <div><span class="roof-label">Tagtype</span><span class="roof-value">Fladt tag</span></div>
+                <div><span class="roof-label">Tagmateriale</span><span class="roof-value">Plasttrapezplader</span></div>
+            </div>
+
             <!-- Shed: the fields are only used if the checkbox is checked -->
-            <input type="checkbox" id="hasShed" name="hasShed" value="true" th:checked="${hasShed}">
-            <label class="checkbox-label" for="hasShed">
-                Tilføj redskabsrum <span class="hint">(kræver højde min. 240 cm)</span>
-            </label>
-            <div class="form-row shed-fields">
-                <div class="field">
-                    <label for="shedWidth">Redskabsrum bredde</label>
-                    <select id="shedWidth" name="shedWidth"
-                            th:classappend="${errorField == 'shed'} ? 'field-error'">
-                        <option value="">Vælg bredde</option>
-                        <option th:each="shedWidth : ${shedWidths}"
-                                th:value="${shedWidth}"
-                                th:selected="${shedWidth == selectedShedWidth}"
-                                th:text="${shedWidth} + ' cm'"></option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="shedLength">Redskabsrum dybde</label>
-                    <select id="shedLength" name="shedLength"
-                            th:classappend="${errorField == 'shed'} ? 'field-error'">
-                        <option value="">Vælg dybde</option>
-                        <option th:each="shedLength : ${shedLengths}"
-                                th:value="${shedLength}"
-                                th:selected="${shedLength == selectedShedLength}"
-                                th:text="${shedLength} + ' cm'"></option>
-                    </select>
+            <p class="section-label">Redskabsrum</p>
+            <div class="shed-box">
+                <input type="checkbox" id="hasShed" name="hasShed" value="true" th:checked="${hasShed}">
+                <label class="checkbox-label" for="hasShed">
+                    Tilføj redskabsrum <span class="hint">(kræver højde min. 240 cm)</span>
+                </label>
+                <div class="form-row shed-fields">
+                    <div class="field">
+                        <label for="shedWidth">Bredde</label>
+                        <select id="shedWidth" name="shedWidth"
+                                th:classappend="${errorField == 'shed'} ? 'field-error'">
+                            <option value="">Vælg bredde</option>
+                            <option th:each="shedWidth : ${shedWidths}"
+                                    th:value="${shedWidth}"
+                                    th:selected="${shedWidth == selectedShedWidth}"
+                                    th:text="${shedWidth} + ' cm'"></option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="shedLength">Dybde</label>
+                        <select id="shedLength" name="shedLength"
+                                th:classappend="${errorField == 'shed'} ? 'field-error'">
+                            <option value="">Vælg dybde</option>
+                            <option th:each="shedLength : ${shedLengths}"
+                                    th:value="${shedLength}"
+                                    th:selected="${shedLength == selectedShedLength}"
+                                    th:text="${shedLength} + ' cm'"></option>
+                        </select>
+                    </div>
                 </div>
             </div>
 
