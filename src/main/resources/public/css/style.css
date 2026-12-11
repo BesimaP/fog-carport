@@ -251,13 +251,6 @@ footer a {
     grid-template-columns: 1fr 1fr 1fr;
 }
 
-/* Red message under a field (errors right away from index.js) */
-.field-message {
-    margin: 4px 0 0;
-    color: var(--error);
-    font-size: 14px;
-}
-
 /* Small grey heading above each part of the form */
 .section-label {
     margin: 20px 0 8px;
