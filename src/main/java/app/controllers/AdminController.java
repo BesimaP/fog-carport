@@ -11,6 +11,7 @@ import app.services.OrderService;
 import io.javalin.config.JavalinConfig;
 import io.javalin.http.Context;
 import org.jetbrains.annotations.NotNull;
+import app.exceptions.InvalidMeasurementException;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -222,8 +223,8 @@ public class AdminController {
         } catch (NumberFormatException e) {
             // Missing or wrong value (for example when the offer is sent or paid, and the fields are locked)
             ctx.redirect("/admin/orders/" + orderId + "/edit");
-        } catch (DatabaseException e) {
-            // For example "Målene kan ikke rettes, når tilbuddet er sendt": show the page again with the message
+        } catch (DatabaseException | InvalidMeasurementException e) {
+            // For example "Målene kan ikke rettes, når tilbuddet er sendt" or "Vælg mål fra listerne": show the page again with the message
             try {
                 Order order = orderService.getOrderById(orderId);
                 if (order == null) {

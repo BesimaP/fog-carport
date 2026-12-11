@@ -3,9 +3,7 @@ package app.controllers;
 import app.entities.Order;
 import app.entities.Status;
 import app.entities.User;
-import app.exceptions.DatabaseException;
-import app.exceptions.MailException;
-import app.exceptions.WrongLoginException;
+import app.exceptions.*;
 import app.services.CarportCalculator;
 import app.services.svg.CarportSvg;
 import app.services.OrderService;
@@ -183,6 +181,11 @@ public class OrderController {
             // Known e-mail with wrong password: mark the password field
             ctx.attribute("errorMessage", e.getMessage());
             ctx.attribute("errorField", "password");
+            keepFormValues(ctx);
+            showOrderForm(ctx);
+        } catch (InvalidMeasurementException e) {
+            // Wrong measurements: show the form again with the message
+            ctx.attribute("errorMessage", e.getMessage());
             keepFormValues(ctx);
             showOrderForm(ctx);
         } catch (DatabaseException e) {

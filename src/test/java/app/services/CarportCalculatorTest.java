@@ -4,6 +4,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import app.exceptions.InvalidMeasurementException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -133,4 +134,38 @@ public class CarportCalculatorTest {
         // 600 is not longer than 600 -> 0. 630 and 780 are longer -> 1 short plate per row = 6
         assertEquals(expected, c.getShortPlateCount());
     }
+
+    // ---------- Check measurements ----------
+
+    // Width 240 and 600 are allowed
+    @ParameterizedTest
+    @CsvSource({"240", "600"})
+    void checkMeasurementsAcceptsValidWidth(int width) throws InvalidMeasurementException {
+        // If the measurements are wrong, an exception is thrown and the test fails
+        CarportCalculator.checkMeasurements(width, 480, 230, null, null);
+    }
+
+    // Width 239 and 601 are not allowed
+    @ParameterizedTest
+    @CsvSource({"239", "601"})
+    void checkMeasurementsRejectsInvalidWidth(int width) {
+        try {
+            CarportCalculator.checkMeasurements(width, 480, 230, null, null);
+            fail("The width should not be allowed");
+        } catch (InvalidMeasurementException e) {
+            // The exception was thrown, so the test passes
+        }
+    }
+
+    // With a shed the height must be at least 240 cm
+    @Test
+    void checkMeasurementsRejectsLowHeightWithShed() {
+        try {
+            CarportCalculator.checkMeasurements(600, 780, 230, 200, 200);
+            fail("Height 230 should not be allowed with a shed");
+        } catch (InvalidMeasurementException e) {
+            // The exception was thrown, so the test passes
+        }
+    }
+
 }
