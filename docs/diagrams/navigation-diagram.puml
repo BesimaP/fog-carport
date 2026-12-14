@@ -1,40 +1,50 @@
 @startuml navigation-diagram
+skinparam dpi 200
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam ArrowColor #1F2937
+skinparam rectangle {
+  RoundCorner 12
+  BorderColor #173B73
+  BackgroundColor white
+}
 title Navigationsdiagram – Fog Carport
 
-hide empty description
-skinparam state {
-  BackgroundColor white
-  BorderColor #013d7a
+rectangle "**Menu på alle sider (layout.html)**\nKunde: Bestil carport · Mine ordrer · Log ud  |  Admin: Forespørgsler · Log ud  |  Ikke logget ind: Log ind  |  Log ud (GET /logout) → forsiden" as Menu #DCE6F5
+
+package "Alle brugere" #F3F4F6 {
+  rectangle "**Forside / Bestil carport**\nindex.html\nGET /" as Index
+  rectangle "**Log ind**\nlogin.html\nGET + POST /login" as Login
+  rectangle "**Fejlside**\nerror.html\nvises hvis noget går galt" as Error
 }
 
-state "Kunde" as Kunde #eef2f8 {
-  state "Forside / Bestil carport\nindex.html" as Index
-  state "Log ind\nlogin.html" as Login
-  state "Mine ordrer\norder.html" as MyOrders
-  state "Tilbud / ordre\norder-details.html" as OrderDetails
+package "Kunde (logget ind)" #F3F5FB {
+  rectangle "**Mine ordrer**\norder.html\nGET /my-orders" as MyOrders
+  rectangle "**Tilbud / ordre**\norder-details.html\nGET /my-orders/{id}" as OrderDetails
 }
 
-state "Sælger (admin)" as Admin #fdf3dc {
-  state "Forespørgsler\nadmin-orders.html" as AdminOrders
-  state "Én forespørgsel\nadmin-order-details.html" as AdminDetails
-  state "Ret mål\nadmin-edit-measurements.html" as EditMeasurements
+package "Sælger / admin (logget ind)" #FDF6E3 {
+  rectangle "**Forespørgsler**\nadmin-orders.html\nGET /admin/orders" as AdminOrders
+  rectangle "**Én forespørgsel**\nadmin-order-details.html\nGET /admin/orders/{id}" as AdminDetails
+  rectangle "**Ret mål**\nadmin-edit-measurements.html\nGET /admin/orders/{id}/edit" as Edit
 }
+
+Menu -[hidden]down- Index
 
 Index -right-> Login : Log ind (menu)
-Index -down-> MyOrders : Send forespørgsel
-Login -down-> MyOrders : Kunde logget ind
-Login -right-> AdminOrders : Admin logget ind
-MyOrders -down-> OrderDetails : Se tilbud / ordre
-OrderDetails -up-> MyOrders : Tilbage
-OrderDetails --> OrderDetails : Accepter og betal (test)
-AdminOrders -down-> AdminDetails : Se forespørgsel
-AdminDetails -up-> AdminOrders : Send tilbud / tilbage
-AdminDetails -down-> EditMeasurements : Ret mål
-EditMeasurements -up-> AdminDetails : Gem
+Index --> MyOrders : Send forespørgsel\nPOST /order, takkebesked
+Login --> MyOrders : Kunde logget ind
+Login --> AdminOrders : Admin logget ind
 
-legend bottom left
-  Menuen er på alle sider. Log ud fører altid tilbage til forsiden.
-  Hvis noget går galt, vises error.html.
-endlegend
+MyOrders --> OrderDetails : Se tilbud / ordre
+OrderDetails -up-> MyOrders : Tilbage
+OrderDetails --> OrderDetails : Accepter og betal (mail)\nPOST /my-orders/{id}/pay
+
+AdminOrders --> AdminOrders : Filter\nGET /admin/orders?status=
+AdminOrders --> AdminDetails : Se forespørgsel
+AdminDetails -up-> AdminOrders : Tilbage
+AdminDetails --> AdminDetails : Send tilbud (mail)\nPOST /admin/orders/{id}/offer
+AdminDetails -down-> Edit : Ret mål
+Edit -up-> AdminDetails : Gem\nPOST /admin/orders/{id}/measurements
 
 @enduml
